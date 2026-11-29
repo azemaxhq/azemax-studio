@@ -49,6 +49,13 @@ function websiteNode(): Record<string, unknown> {
             'Official website for Azemax, an emerging technology startup, and its product Azemax Studio.',
         inLanguage: SITE.language,
         publisher: { '@id': ORGANIZATION_ID },
+        image: {
+            '@type': 'ImageObject',
+            url: `${SITE.origin}/img/icon-512.png`,
+            width: 512,
+            height: 512,
+            caption: 'Azemax logo',
+        },
     };
 }
 
@@ -60,6 +67,7 @@ function personNode(): Record<string, unknown> {
         jobTitle: LEADERSHIP.jobTitle,
         url: LEADERSHIP.profileUrl,
         description: LEADERSHIP.summary,
+        alternateName: ['Tharunkumar T'],
         worksFor: { '@id': ORGANIZATION_ID },
         mainEntityOfPage: { '@id': PROFILE_PAGE_ID },
         sameAs: [...LEADERSHIP.sameAs],
@@ -96,6 +104,15 @@ function organizationNode(): Record<string, unknown> {
         email: SITE.supportEmail,
         sameAs: [SITE.githubOrgUrl],
         knowsAbout: [...SITE.companyFocus],
+        slogan:
+            'Useful, intelligent, and accessible technology for the AI era.',
+        contactPoint: [
+            {
+                '@type': 'ContactPoint',
+                contactType: 'customer service',
+                email: SITE.supportEmail,
+            },
+        ],
         founder: { '@id': PERSON_ID },
         employee: [{ '@id': PERSON_ID }],
         brand: {
@@ -120,8 +137,16 @@ function softwareNode(): Record<string, unknown> {
         url: SITE.url,
         description: SOFTWARE_DESCRIPTION,
         softwareVersion: '1.0.0-beta',
+        isAccessibleForFree: true,
         publisher: { '@id': ORGANIZATION_ID },
         sameAs: [SITE.githubUrl],
+        image: {
+            '@type': 'ImageObject',
+            url: `${SITE.origin}/img/icon-512.png`,
+            width: 512,
+            height: 512,
+            caption: 'Azemax Studio logo',
+        },
         featureList: FEATURE_LIST,
     };
 }
@@ -191,6 +216,7 @@ function pageNode(page: PublicPage): Record<string, unknown> {
         isPartOf: { '@id': WEBSITE_ID },
         inLanguage: SITE.language,
         dateModified: page.lastmod,
+        publisher: { '@id': ORGANIZATION_ID },
     };
 
     // Article pages carry a genuine publication date.
@@ -255,6 +281,10 @@ function pageNode(page: PublicPage): Record<string, unknown> {
                 ? { '@id': ORGANIZATION_ID }
                 : { '@id': SOFTWARE_ID },
     };
+
+    if (page.key === 'home') {
+        node.mainEntity = { '@id': SOFTWARE_ID };
+    }
 
     if (page.path !== '/') {
         node.breadcrumb = { '@id': `${canonical}#breadcrumb` };

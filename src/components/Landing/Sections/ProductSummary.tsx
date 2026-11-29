@@ -97,7 +97,7 @@ export const ProductSummary: React.FC = memo(() => {
               href="/leadership/tharunkumar-t"
               className="rounded text-[#C7D6ED] underline decoration-[#4F8CFF]/40 underline-offset-2 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F8CFF]/60"
             >
-              Tharunkumar T.
+              Tharunkumar
             </a>
             . Read more <a
               href="/about"

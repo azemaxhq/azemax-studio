@@ -39,11 +39,11 @@ export const LEADERSHIP = {
         '/img/tharunkumar-t-avatar-512.webp 512w, /img/tharunkumar-t-avatar-960.webp 960w',
     photoWidth: 960,
     photoHeight: 960,
-    photoAlt: 'Portrait of Tharunkumar T., founder and CEO of Azemax',
+    photoAlt: 'Portrait of Tharunkumar, founder and CEO of Azemax',
     summary:
-        'Tharunkumar T. is the founder and CEO of Azemax, an emerging technology startup building AI-powered software products, developer tools, and modern web applications. He leads the organization and its work on Azemax Studio.',
+        'Tharunkumar is the founder and CEO of Azemax, an emerging technology startup building AI-powered software products, developer tools, and modern web applications. He leads the organization and its work on Azemax Studio.',
     bio: [
-        'Tharunkumar T. founded Azemax and serves as its chief executive. Azemax is an emerging technology startup focused on artificial intelligence, developer tools, software engineering, intelligent automation, and modern web applications.',
+        'Tharunkumar founded Azemax and serves as its chief executive. Azemax is an emerging technology startup focused on artificial intelligence, developer tools, software engineering, intelligent automation, and modern web applications.',
         'As a young entrepreneur, he leads the organization’s direction and product work. Azemax Studio, the company’s browser-based AI code editor and agentic development workspace, combines a Monaco editing surface with an AI assistant that can inspect and change workspace files, sandboxed code execution, diagnostics, and optional bring-your-own-key model configuration.',
         'This page is maintained by Azemax as the canonical public profile for its founder and CEO. It is linked from the homepage, the About page, and the Leadership page so that the role can be checked against the organization’s official website.',
     ],
@@ -60,7 +60,7 @@ export const LEADERSHIP = {
         'Accessible, browser-based development environments.',
     ],
     journey: [
-        'Tharunkumar T. founded Azemax as a young entrepreneur and leads the organization as its CEO. Azemax is an independent, product-focused technology startup.',
+        'Tharunkumar founded Azemax as a young entrepreneur and leads the organization as its CEO. Azemax is an independent, product-focused technology startup.',
         'Azemax’s public product is Azemax Studio, a browser-based AI code editor and agentic development workspace. The product is currently in public beta, and the documentation on this site describes what it does today rather than a future roadmap.',
         'The company’s public work is documented through this website and its GitHub organization. No funding, valuation, revenue, customer, or growth figures are claimed.',
     ],

@@ -125,6 +125,15 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
             `${page.key}: Organization links the GitHub organization`,
             Array.isArray(org?.sameAs) && (org?.sameAs as string[]).includes(SITE.githubOrgUrl),
         );
+        check(
+            `${page.key}: Organization publishes a slogan`,
+            typeof org?.slogan === 'string' && org?.slogan.length > 0,
+        );
+        check(
+            `${page.key}: Organization exposes a support contact point`,
+            Array.isArray(org?.contactPoint) &&
+                (org?.contactPoint as Array<{ email?: string }>).some((cp) => cp.email === SITE.supportEmail),
+        );
         check(`${page.key}: Person is the founder and CEO`, person?.name === SITE.founderName && person?.jobTitle === SITE.founderJobTitle);
         check(`${page.key}: Person works for Azemax`, (person?.worksFor as { '@id'?: string })?.['@id'] === `${SITE.origin}/#organization`);
         check(`${page.key}: Person profile URL is canonical`, person?.url === SITE.founderUrl);
@@ -134,12 +143,20 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
             Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderLinkedInUrl),
         );
         check(
+            `${page.key}: Person also known as "Tharunkumar T"`,
+            Array.isArray(person?.alternateName) && (person?.alternateName as string[]).includes('Tharunkumar T'),
+        );
+        check(
             `${page.key}: Person publishes software focus areas`,
             Array.isArray(person?.knowsAbout) && (person?.knowsAbout as string[]).includes('Software development'),
         );
 
         const website = data['@graph'].find((node) => node['@type'] === 'WebSite') as Record<string, unknown> | undefined;
         check(`${page.key}: WebSite represents Azemax`, website?.name === SITE.companyName);
+        check(
+            `${page.key}: WebSite carries the logo image`,
+            website?.image?.url === `${SITE.origin}/img/icon-512.png`,
+        );
 
         const software = data['@graph'].find((node) => node['@type'] === 'SoftwareApplication') as Record<string, unknown> | undefined;
         if (software) {
@@ -154,6 +171,7 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
                 `${page.key}: product links its public repository`,
                 Array.isArray(software.sameAs) && (software.sameAs as string[]).includes(SITE.githubUrl),
             );
+            check(`${page.key}: product is free to use`, software.isAccessibleForFree === true);
         }
     }
 
@@ -258,7 +276,7 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
     check('faq renders every visible answer', FAQ_ITEMS.every((item) => faq.includes(item.question)));
     check('faq answers are in the DOM, not only the schema', FAQ_ITEMS.every((item) => faq.includes(item.answer)));
     check('faq explains what Azemax is', FAQ_ITEMS.some((item) => item.id === 'what-is-azemax'));
-    check('faq explains who Tharunkumar T. is', FAQ_ITEMS.some((item) => item.id === 'who-is-tharunkumar-t'));
+    check('faq explains who Tharunkumar is', FAQ_ITEMS.some((item) => item.id === 'who-is-tharunkumar-t'));
 
     const leaderName = LEADERSHIP.name;
     const roleLabel = LEADERSHIP.roleLabel;

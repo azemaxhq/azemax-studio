@@ -30,7 +30,7 @@ export const SITE = {
     locale: 'en_US',
     language: 'en',
     /** Public name of the founder and CEO. */
-    founderName: 'Tharunkumar T.',
+    founderName: 'Tharunkumar',
     founderJobTitle: 'Founder and CEO',
     /** Canonical, on-site profile page for the founder/CEO. */
     founderProfilePath: '/leadership/tharunkumar-t',
@@ -159,7 +159,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/leadership',
         title: 'Azemax Leadership — Founder and CEO',
         description:
-            'The published leadership of Azemax, an emerging technology startup: Tharunkumar T., founder and CEO. Read his official role, responsibilities, and verified profiles.',
+            'The published leadership of Azemax, an emerging technology startup: Tharunkumar, founder and CEO. Read his official role, responsibilities, and verified profiles.',
         label: 'Leadership',
         lastmod: '2026-11-20',
         indexable: true,
@@ -168,16 +168,16 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
     founder: {
         key: 'founder',
         path: '/leadership/tharunkumar-t',
-        title: 'Tharunkumar T. — Founder & CEO of Azemax | Official Profile',
+        title: 'Tharunkumar — Founder & CEO of Azemax | Official Profile',
         description:
-            'Official profile of Tharunkumar T., founder and CEO of Azemax, an emerging technology startup. Read his biography, role, vision, and verified professional links.',
-        label: 'Tharunkumar T.',
+            'Official profile of Tharunkumar, 20-year-old founder and CEO of Azemax, an emerging technology startup. Read his biography, role, vision, and verified professional links.',
+        label: 'Tharunkumar',
         parent: { label: 'Leadership', path: '/leadership' },
         lastmod: '2026-11-20',
         indexable: true,
         ogType: 'profile',
         ogImage: '/img/tharunkumar-t-og.jpg',
-        ogImageAlt: 'Tharunkumar T. — Founder and CEO of Azemax',
+        ogImageAlt: 'Tharunkumar — Founder and CEO of Azemax',
     },
     privacy: {
         key: 'privacy',
