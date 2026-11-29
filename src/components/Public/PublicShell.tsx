@@ -18,7 +18,6 @@ const PRODUCT_LINKS = [
     { href: '/docs', label: 'Documentation' },
     { href: '/faq', label: 'FAQ' },
     { href: '/about', label: 'About' },
-    { href: '/leadership', label: 'Leadership' },
     { href: '/contact', label: 'Contact' },
 ] as const;
 
@@ -198,12 +197,6 @@ export const PublicShell: React.FC<PublicShellProps> = ({
                                 {link.label}
                             </a>
                         ))}
-                        <a
-                            href={LEADERSHIP.profilePath}
-                            className="w-fit text-[12.5px] text-[var(--az-text-secondary)] transition-colors hover:text-[var(--az-text)]"
-                        >
-                            Founder profile
-                        </a>
                     </nav>
 
                     <nav aria-label="Footer legal links" className="flex flex-col gap-2">
