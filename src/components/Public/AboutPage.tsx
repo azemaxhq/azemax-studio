@@ -171,6 +171,30 @@ export const AboutPage: React.FC = () => {
                                 </TextLink>,
                             ],
                             [
+                                'X (Twitter)',
+                                <TextLink href={SITE.azemaxXUrl} external key="x">
+                                    x.com/azemaxhq
+                                </TextLink>,
+                            ],
+                            [
+                                'Instagram',
+                                <TextLink href={SITE.azemaxInstagramUrl} external key="instagram">
+                                    instagram.com/azemaxhq
+                                </TextLink>,
+                            ],
+                            [
+                                'Reddit',
+                                <TextLink href={SITE.azemaxRedditUrl} external key="reddit">
+                                    reddit.com/user/azemaxhq
+                                </TextLink>,
+                            ],
+                            [
+                                'LinkedIn company',
+                                <TextLink href={SITE.azemaxLinkedInUrl} external key="linkedin-company">
+                                    linkedin.com/company/azemax
+                                </TextLink>,
+                            ],
+                            [
                                 'Public source repository',
                                 <TextLink href={SITE.githubUrl} external key="github">
                                     github.com/azemaxhq/azemax-studio
@@ -189,10 +213,10 @@ export const AboutPage: React.FC = () => {
 
                 <ArticleSection id="official-channels" title="Official channels">
                     <p>
-                        The website, support email, and GitHub organization above are the official
-                        Azemax channels. The public source repository is the official code location.
-                        A profile or page that is not linked from this website should not be assumed
-                        to represent Azemax.
+                        The website, support email, GitHub organization, X, Instagram, Reddit, and
+                        LinkedIn company page above are the official Azemax channels. The public
+                        source repository is the official code location. A profile or page that is
+                        not linked from this website should not be assumed to represent Azemax.
                     </p>
                     <p>
                         For product support, security reports, privacy requests, or company-level

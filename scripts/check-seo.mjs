@@ -198,6 +198,10 @@ for (const page of PUBLIC_PAGE_LIST) {
       check(String(org?.description).includes('technology startup'), `${file}: Organization is not positioned as a startup`);
       check(org?.knowsAbout?.includes(SITE.companyFocus[0]), `${file}: Organization focus areas are missing`);
       check(org?.sameAs?.includes(SITE.githubOrgUrl), `${file}: Organization GitHub reference is missing`);
+      check(org?.sameAs?.includes(SITE.azemaxXUrl), `${file}: Organization X reference is missing`);
+      check(org?.sameAs?.includes(SITE.azemaxInstagramUrl), `${file}: Organization Instagram reference is missing`);
+      check(org?.sameAs?.includes(SITE.azemaxRedditUrl), `${file}: Organization Reddit reference is missing`);
+      check(org?.sameAs?.includes(SITE.azemaxLinkedInUrl), `${file}: Organization LinkedIn company reference is missing`);
       const person = data['@graph'].find((node) => node['@type'] === 'Person');
       check(person?.name === SITE.founderName, `${file}: Person name is wrong`);
       check(person?.jobTitle === SITE.founderJobTitle, `${file}: Person jobTitle is wrong`);

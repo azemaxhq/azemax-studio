@@ -39,7 +39,17 @@ export const SITE = {
     founderExternalUrl: 'https://www.tharunkumar.site/',
     /** Verified LinkedIn profile supplied by the founder. */
     founderLinkedInUrl: 'https://www.linkedin.com/in/tharunkumar5307/',
-    /** Official GitHub organization for Azemax. */
+    /** Official X (Twitter) account for Azemax. */
+    azemaxXUrl: 'https://x.com/azemaxhq',
+    /** Official Instagram account for Azemax. */
+    azemaxInstagramUrl: 'https://www.instagram.com/azemaxhq/',
+    /** Official Reddit account for Azemax. */
+    azemaxRedditUrl: 'https://www.reddit.com/user/azemaxhq/',
+    /** Official LinkedIn company page for Azemax. */
+    azemaxLinkedInUrl: 'https://www.linkedin.com/company/azemax/',
+    /** Official X (Twitter) account for the founder. */
+    founderXUrl: 'https://x.com/thxrunkumar',
+    /** Official public source repository for the Azemax Studio project. */
     githubOrgUrl: 'https://github.com/azemaxhq',
     /** Official public source repository for the Azemax Studio project. */
     githubUrl: 'https://github.com/azemaxhq/azemax-studio',

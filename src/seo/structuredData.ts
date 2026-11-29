@@ -102,7 +102,13 @@ function organizationNode(): Record<string, unknown> {
         },
         description: SITE.companyDescription,
         email: SITE.supportEmail,
-        sameAs: [SITE.githubOrgUrl],
+        sameAs: [
+            SITE.githubOrgUrl,
+            SITE.azemaxXUrl,
+            SITE.azemaxInstagramUrl,
+            SITE.azemaxRedditUrl,
+            SITE.azemaxLinkedInUrl,
+        ],
         knowsAbout: [...SITE.companyFocus],
         slogan:
             'Useful, intelligent, and accessible technology for the AI era.',

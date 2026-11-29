@@ -126,6 +126,22 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
             Array.isArray(org?.sameAs) && (org?.sameAs as string[]).includes(SITE.githubOrgUrl),
         );
         check(
+            `${page.key}: Organization links its X profile`,
+            Array.isArray(org?.sameAs) && (org?.sameAs as string[]).includes(SITE.azemaxXUrl),
+        );
+        check(
+            `${page.key}: Organization links its Instagram profile`,
+            Array.isArray(org?.sameAs) && (org?.sameAs as string[]).includes(SITE.azemaxInstagramUrl),
+        );
+        check(
+            `${page.key}: Organization links its Reddit profile`,
+            Array.isArray(org?.sameAs) && (org?.sameAs as string[]).includes(SITE.azemaxRedditUrl),
+        );
+        check(
+            `${page.key}: Organization links its LinkedIn company page`,
+            Array.isArray(org?.sameAs) && (org?.sameAs as string[]).includes(SITE.azemaxLinkedInUrl),
+        );
+        check(
             `${page.key}: Organization publishes a slogan`,
             typeof org?.slogan === 'string' && org?.slogan.length > 0,
         );
@@ -141,6 +157,10 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
         check(
             `${page.key}: Person sameAs includes the verified LinkedIn profile`,
             Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderLinkedInUrl),
+        );
+        check(
+            `${page.key}: Person sameAs includes the founder X profile`,
+            Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderXUrl),
         );
         check(
             `${page.key}: Person also known as "Tharunkumar T"`,
@@ -250,6 +270,13 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
         check(`${name}: contains no localhost URL`, !html.includes('localhost') && !html.includes('127.0.0.1'));
     }
 
+    const about = renderToStaticMarkup(createElement(AboutPage));
+    check('about links company X', about.includes(SITE.azemaxXUrl));
+    check('about links company Instagram', about.includes(SITE.azemaxInstagramUrl));
+    check('about links company Reddit', about.includes(SITE.azemaxRedditUrl));
+    check('about links company LinkedIn', about.includes(SITE.azemaxLinkedInUrl));
+    check('about links GitHub organization', about.includes(SITE.githubOrgUrl));
+
     const features = renderToStaticMarkup(createElement(FeaturesPage));
     check('features links the docs', features.includes('href="/docs"'));
     check('features links the FAQ', features.includes('href="/faq"'));
@@ -306,6 +333,7 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
     check('founder: links the About page', founder.includes('href="/about"'));
     check('founder: links the leadership page', founder.includes('href="/leadership"'));
     check('founder: links the verified LinkedIn profile', founder.includes(SITE.founderLinkedInUrl));
+    check('founder: links the founder X profile', founder.includes(SITE.founderXUrl));
 }
 
 finish('SEO, metadata, and public pages');

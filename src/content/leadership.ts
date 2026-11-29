@@ -103,7 +103,11 @@ export const LEADERSHIP = {
         'Represents Azemax in official communication and company-level inquiries.',
         'Maintains the accuracy of the official company and leadership information published on azemax.com.',
     ],
-    sameAs: [SITE.founderExternalUrl, SITE.founderLinkedInUrl],
+    sameAs: [
+        SITE.founderExternalUrl,
+        SITE.founderLinkedInUrl,
+        SITE.founderXUrl,
+    ],
     links: [
         {
             label: 'Personal website',
@@ -116,6 +120,12 @@ export const LEADERSHIP = {
             href: SITE.founderLinkedInUrl,
             external: true,
             note: 'Professional profile on LinkedIn.',
+        },
+        {
+            label: 'X (Twitter)',
+            href: SITE.founderXUrl,
+            external: true,
+            note: 'Official X account for Tharunkumar.',
         },
         {
             label: 'Azemax on GitHub',
