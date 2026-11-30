@@ -14,7 +14,7 @@ export const LEGAL = {
     operator: 'Azemax Studio',
     product: 'Azemax Studio',
     website: 'https://www.azemax.com',
-    supportEmail: 'azemaxhq@gmail.com',
+    supportEmail: 'contact@azemax.com',
     effectiveDate: 'October 18, 2026',
     lastUpdated: 'October 18, 2026',
     version: '1.0',

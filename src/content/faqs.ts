@@ -101,6 +101,6 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
         id: 'delete-data',
         question: 'How do I delete my account or my data?',
         answer:
-            'You can delete individual projects, files, and conversations in the workspace, and you can clear browser storage for the site. Full self-service account deletion is not implemented yet. To close an account and request deletion of server-side data, email azemaxhq@gmail.com from the address associated with the account with the subject “Account deletion”. Deletion is currently handled manually, and Firebase authentication records may need to be removed separately on request.',
+            'You can delete individual projects, files, and conversations in the workspace, and you can clear browser storage for the site. Full self-service account deletion is not implemented yet. To close an account and request deletion of server-side data, email contact@azemax.com from the address associated with the account with the subject “Account deletion”. Deletion is currently handled manually, and Firebase authentication records may need to be removed separately on request.',
     },
 ];

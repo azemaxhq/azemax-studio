@@ -26,7 +26,7 @@ export const SITE = {
         'Modern web technologies',
         'Innovative software products',
     ] as const,
-    supportEmail: 'azemaxhq@gmail.com',
+    supportEmail: 'contact@azemax.com',
     locale: 'en_US',
     language: 'en',
     /** Public name of the founder and CEO. */
