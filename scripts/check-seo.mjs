@@ -273,15 +273,15 @@ for (const page of PRIVATE_PAGES) {
   const og = await readFile(new URL('img/azemax-studio-og.png', DIST));
   const size = pngSize(og);
   check(size?.width === 1200 && size?.height === 630, `og image is ${size?.width}x${size?.height}, expected 1200x630`);
-  const founderOg = await readFile(new URL('img/tharunkumar-t-og.jpg', DIST));
+  const founderOg = await readFile(new URL('img/tharunkumar-og.jpg', DIST));
   const founderSize = jpegSize(founderOg);
   check(
     founderSize?.width === 1200 && founderSize?.height === 630,
     `founder og image is ${founderSize?.width}x${founderSize?.height}, expected 1200x630`,
   );
   for (const photo of [
-    'img/tharunkumar-t-avatar-512.webp',
-    'img/tharunkumar-t-avatar-960.webp',
+    'img/tharunkumar-avatar-512.webp',
+    'img/tharunkumar-avatar-960.webp',
   ]) {
     check(await exists(photo), `missing founder photo ${photo}`);
   }

@@ -23,7 +23,7 @@ export interface LeadershipLink {
 export const LEADERSHIP = {
     name: SITE.founderName,
     /** Fallback monogram if the portrait fails to load. */
-    initials: 'TT',
+    initials: 'T',
     jobTitle: SITE.founderJobTitle,
     roleLabel: `${SITE.founderJobTitle}, ${SITE.companyName}`,
     profilePath: SITE.founderProfilePath,
@@ -34,9 +34,9 @@ export const LEADERSHIP = {
      * pages render the image and the Person schema adds an `image` property.
      * Never point this at a stock photo or a placeholder.
      */
-    photo: '/img/tharunkumar-t-avatar-960.webp',
+    photo: '/img/tharunkumar-avatar-960.webp',
     photoSrcSet:
-        '/img/tharunkumar-t-avatar-512.webp 512w, /img/tharunkumar-t-avatar-960.webp 960w',
+        '/img/tharunkumar-avatar-512.webp 512w, /img/tharunkumar-avatar-960.webp 960w',
     photoWidth: 960,
     photoHeight: 960,
     photoAlt: 'Portrait of Tharunkumar, founder and CEO of Azemax',

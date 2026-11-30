@@ -17,7 +17,32 @@
     },
     {
       "source": "/founder",
-      "destination": "/leadership/tharunkumar-t",
+      "destination": "/leadership/tharunkumar",
+      "permanent": true
+    },
+    {
+      "source": "/leadership/tharunkumar-t",
+      "destination": "/leadership/tharunkumar",
+      "permanent": true
+    },
+    {
+      "source": "/img/tharunkumar-t-avatar-512.webp",
+      "destination": "/img/tharunkumar-avatar-512.webp",
+      "permanent": true
+    },
+    {
+      "source": "/img/tharunkumar-t-avatar-960.webp",
+      "destination": "/img/tharunkumar-avatar-960.webp",
+      "permanent": true
+    },
+    {
+      "source": "/img/tharunkumar-t-coat-960.webp",
+      "destination": "/img/tharunkumar-coat-960.webp",
+      "permanent": true
+    },
+    {
+      "source": "/img/tharunkumar-t-og.jpg",
+      "destination": "/img/tharunkumar-og.jpg",
       "permanent": true
     },
     {

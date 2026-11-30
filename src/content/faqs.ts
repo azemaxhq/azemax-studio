@@ -32,10 +32,10 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
             'Azemax was founded by Tharunkumar, who serves as founder and CEO. He is responsible for the direction of the company and for its work on Azemax Studio. The official profile on this website records his role and responsibilities, and the About page publishes the company information. No other executives or leadership team members are publicly listed at this time.',
     },
     {
-        id: 'who-is-tharunkumar-t',
+        id: 'who-is-tharunkumar',
         question: 'Who is Tharunkumar?',
         answer:
-            'Tharunkumar is the founder and CEO of Azemax, an emerging technology startup. He leads the company and its work on Azemax Studio, the browser-based AI code editor. His official profile at https://www.azemax.com/leadership/tharunkumar-t records his role, biography, and verified professional links. No other executives or leadership team members are publicly listed.',
+            'Tharunkumar is the founder and CEO of Azemax, an emerging technology startup. He leads the company and its work on Azemax Studio, the browser-based AI code editor. His official profile at https://www.azemax.com/leadership/tharunkumar records his role, biography, and verified professional links. No other executives or leadership team members are publicly listed.',
     },
     {
         id: 'install',

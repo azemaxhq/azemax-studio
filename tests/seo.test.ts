@@ -53,8 +53,8 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
     check('contact resolves as public', resolveRoute('/contact').kind === 'public');
     check('about resolves as public', resolveRoute('/about').kind === 'public');
     check('leadership resolves as public', resolveRoute('/leadership').kind === 'public');
-    check('founder profile resolves as public', resolveRoute('/leadership/tharunkumar-t').kind === 'public');
-    check('founder profile trailing slash still resolves', resolveRoute('/leadership/tharunkumar-t/').kind === 'public');
+    check('founder profile resolves as public', resolveRoute('/leadership/tharunkumar').kind === 'public');
+    check('founder profile trailing slash still resolves', resolveRoute('/leadership/tharunkumar/').kind === 'public');
     check('privacy resolves as public', resolveRoute('/privacy').kind === 'public');
     check('terms resolves as public', resolveRoute('/terms').kind === 'public');
     check('trailing slash still resolves', resolveRoute('/privacy/').kind === 'public');
@@ -163,8 +163,8 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
             Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderXUrl),
         );
         check(
-            `${page.key}: Person also known as "Tharunkumar T"`,
-            Array.isArray(person?.alternateName) && (person?.alternateName as string[]).includes('Tharunkumar T'),
+            `${page.key}: Person has no alternative display name`,
+            !Array.isArray(person?.alternateName) || !(person?.alternateName as string[]).includes('Tharunkumar T'),
         );
         check(
             `${page.key}: Person publishes software focus areas`,
@@ -204,7 +204,7 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
     const profilePage = profileData['@graph'].find((node) => node['@type'] === 'ProfilePage');
     check('ProfilePage is emitted on the founder profile', Boolean(profilePage));
     check('ProfilePage main entity is the CEO', (profilePage?.mainEntity as { '@id'?: string })?.['@id'] === `${SITE.founderUrl}#person`);
-    check('founder page uses a profile-specific OG image', PUBLIC_PAGES.founder.ogImage === '/img/tharunkumar-t-og.jpg');
+    check('founder page uses a profile-specific OG image', PUBLIC_PAGES.founder.ogImage === '/img/tharunkumar-og.jpg');
 
     const leadershipData = buildStructuredData(PUBLIC_PAGES.leadership) as { '@graph': Array<Record<string, unknown>> };
     check('CollectionPage is emitted on /leadership', leadershipData['@graph'].some((node) => node['@type'] === 'CollectionPage'));
@@ -303,7 +303,7 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
     check('faq renders every visible answer', FAQ_ITEMS.every((item) => faq.includes(item.question)));
     check('faq answers are in the DOM, not only the schema', FAQ_ITEMS.every((item) => faq.includes(item.answer)));
     check('faq explains what Azemax is', FAQ_ITEMS.some((item) => item.id === 'what-is-azemax'));
-    check('faq explains who Tharunkumar is', FAQ_ITEMS.some((item) => item.id === 'who-is-tharunkumar-t'));
+    check('faq explains who Tharunkumar is', FAQ_ITEMS.some((item) => item.id === 'who-is-tharunkumar'));
 
     const leaderName = LEADERSHIP.name;
     const roleLabel = LEADERSHIP.roleLabel;

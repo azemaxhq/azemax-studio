@@ -10,7 +10,7 @@ Allow: /docs
 Allow: /faq
 Allow: /about
 Allow: /leadership
-Allow: /leadership/tharunkumar-t
+Allow: /leadership/tharunkumar
 Allow: /contact
 Allow: /privacy
 Allow: /terms

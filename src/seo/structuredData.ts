@@ -67,7 +67,6 @@ function personNode(): Record<string, unknown> {
         jobTitle: LEADERSHIP.jobTitle,
         url: LEADERSHIP.profileUrl,
         description: LEADERSHIP.summary,
-        alternateName: ['Tharunkumar T'],
         worksFor: { '@id': ORGANIZATION_ID },
         mainEntityOfPage: { '@id': PROFILE_PAGE_ID },
         sameAs: [...LEADERSHIP.sameAs],

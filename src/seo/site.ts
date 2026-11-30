@@ -33,8 +33,8 @@ export const SITE = {
     founderName: 'Tharunkumar',
     founderJobTitle: 'Founder and CEO',
     /** Canonical, on-site profile page for the founder/CEO. */
-    founderProfilePath: '/leadership/tharunkumar-t',
-    founderUrl: 'https://www.azemax.com/leadership/tharunkumar-t',
+    founderProfilePath: '/leadership/tharunkumar',
+    founderUrl: 'https://www.azemax.com/leadership/tharunkumar',
     /** Verified personal site already referenced by the project. */
     founderExternalUrl: 'https://www.tharunkumar.site/',
     /** Verified LinkedIn profile supplied by the founder. */
@@ -177,7 +177,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
     },
     founder: {
         key: 'founder',
-        path: '/leadership/tharunkumar-t',
+        path: '/leadership/tharunkumar',
         title: 'Tharunkumar — Founder & CEO of Azemax | Official Profile',
         description:
             'Official profile of Tharunkumar, 20-year-old founder and CEO of Azemax, an emerging technology startup. Read his biography, role, vision, and verified professional links.',
@@ -186,7 +186,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         lastmod: '2026-11-20',
         indexable: true,
         ogType: 'profile',
-        ogImage: '/img/tharunkumar-t-og.jpg',
+        ogImage: '/img/tharunkumar-og.jpg',
         ogImageAlt: 'Tharunkumar — Founder and CEO of Azemax',
     },
     privacy: {

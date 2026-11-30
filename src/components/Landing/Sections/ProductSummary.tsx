@@ -94,7 +94,7 @@ export const ProductSummary: React.FC = memo(() => {
           <p className="mb-7 text-sm leading-relaxed text-[var(--az-muted)] font-sans">
             Founded and led by{' '}
             <a
-              href="/leadership/tharunkumar-t"
+              href="/leadership/tharunkumar"
               className="rounded text-[#C7D6ED] underline decoration-[#4F8CFF]/40 underline-offset-2 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F8CFF]/60"
             >
               Tharunkumar
