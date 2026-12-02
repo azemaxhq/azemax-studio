@@ -76,7 +76,7 @@ export const ContactPage: React.FC = () => {
                 <ArticleSection id="official-identity" title="Official company identity">
                     <p>
                         Azemax is an emerging technology startup and the company behind Azemax
-                        Studio. The founder and CEO is{' '}
+                        Studio. The {LEADERSHIP.jobTitle} is{' '}
                         <TextLink href={LEADERSHIP.profilePath}>{LEADERSHIP.name}</TextLink>. The{' '}
                         <TextLink href="/about">About page</TextLink> publishes the full company
                         information, and the <TextLink href="/leadership">leadership page</TextLink>{' '}

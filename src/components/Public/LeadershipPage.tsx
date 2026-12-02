@@ -8,6 +8,17 @@ import {
 import { PublicShell, usePublicPageScroll } from './PublicShell';
 import { PersonAvatar } from './PersonAvatar';
 import { LEADERSHIP } from '../../content/leadership';
+import { SITE } from '../../seo/site';
+
+const PERSONAL_PROFILE_URLS = new Set<string>([
+    SITE.founderExternalUrl,
+    SITE.founderLinkedInUrl,
+    SITE.founderXUrl,
+]);
+
+const PERSONAL_PROFILE_LINKS = LEADERSHIP.links.filter((link) =>
+    PERSONAL_PROFILE_URLS.has(link.href),
+);
 
 export const LeadershipPage: React.FC = () => {
     usePublicPageScroll();
@@ -84,6 +95,28 @@ export const LeadershipPage: React.FC = () => {
                         </div>
                     </div>
                 </section>
+
+                <ArticleSection id="verified-profiles" title="Verified personal profiles">
+                    <p>
+                        These are the verified public profiles for {LEADERSHIP.name},{' '}
+                        {LEADERSHIP.jobTitle} of Azemax. External links open in a new tab.
+                    </p>
+                    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {PERSONAL_PROFILE_LINKS.map((link) => (
+                            <li
+                                key={link.href}
+                                className="rounded-[var(--az-radius-md)] border border-[var(--az-border)] bg-[var(--az-surface)] p-4"
+                            >
+                                <TextLink href={link.href} external>
+                                    {link.label}
+                                </TextLink>
+                                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--az-text-muted)]">
+                                    {link.note}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                </ArticleSection>
 
                 <ArticleSection id="role" title="The role of the founder and CEO">
                     <p>

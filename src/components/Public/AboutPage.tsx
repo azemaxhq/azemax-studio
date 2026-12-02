@@ -147,7 +147,7 @@ export const AboutPage: React.FC = () => {
                                 'AI-powered applications, developer tools, intelligent automation, and modern web technologies',
                             ],
                             ['Product', SITE.name],
-                            ['Founder and CEO', LEADERSHIP.name],
+                            [LEADERSHIP.jobTitle, LEADERSHIP.name],
                             [
                                 'Official website',
                                 <TextLink href="/" key="website">
@@ -226,7 +226,7 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="mt-12 grid gap-3 sm:grid-cols-3">
-                <CardLink href={LEADERSHIP.profilePath} title="Founder and CEO profile">
+                <CardLink href={LEADERSHIP.profilePath} title={`${LEADERSHIP.jobTitle} profile`}>
                     The official role, biography, and responsibilities of {LEADERSHIP.name}.
                 </CardLink>
                 <CardLink href="/leadership" title="Leadership">

@@ -22,12 +22,12 @@ export const FounderProfilePage: React.FC = () => {
             breadcrumbParent={{ label: 'Leadership', href: '/leadership' }}
         >
             <PageHero
-                eyebrow="Official profile · Founder and CEO"
+                eyebrow={`Official profile · ${LEADERSHIP.jobTitle}`}
                 title={
                     <>
                         {LEADERSHIP.name}
                         <span className="block text-[var(--az-accent)]">
-                            Founder and CEO of Azemax.
+                            {LEADERSHIP.jobTitle} of Azemax.
                         </span>
                     </>
                 }
@@ -145,7 +145,7 @@ export const FounderProfilePage: React.FC = () => {
 
                 <ArticleSection id="responsibilities" title="Role and responsibilities">
                     <p>
-                        As founder and CEO, {LEADERSHIP.name} is responsible for the following
+                        As {LEADERSHIP.jobTitle}, {LEADERSHIP.name} is responsible for the following
                         areas:
                     </p>
                     <ul className="list-disc space-y-2 pl-5">

@@ -39,6 +39,13 @@ import { LEADERSHIP } from '../src/content/leadership';
 import { LegalPage } from '../src/components/Legal/LegalPage';
 import { ProductSummary } from '../src/components/Landing/Sections/ProductSummary';
 
+const escapeHtml = (value: string): string =>
+    value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
 // --- Path normalization and route resolution ---
 {
     check('normalize strips a trailing slash', normalizePathname('/features/') === '/features');
@@ -108,6 +115,14 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
         check(`${page.key}: JSON-LD has Organization`, types.includes('Organization'));
         check(`${page.key}: JSON-LD has Person`, types.includes('Person'));
         check(
+            `${page.key}: JSON-LD has exactly one Organization entity`,
+            data['@graph'].filter((node) => node['@type'] === 'Organization').length === 1,
+        );
+        check(
+            `${page.key}: JSON-LD has exactly one Person entity`,
+            data['@graph'].filter((node) => node['@type'] === 'Person').length === 1,
+        );
+        check(
             `${page.key}: JSON-LD has a page node`,
             ['WebPage', 'ContactPage', 'AboutPage', 'CollectionPage', 'ProfilePage'].some((type) => types.includes(type)),
         );
@@ -151,9 +166,16 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
                 (org?.contactPoint as Array<{ email?: string }>).some((cp) => cp.email === SITE.supportEmail),
         );
         check(`${page.key}: Person is the founder and CEO`, person?.name === SITE.founderName && person?.jobTitle === SITE.founderJobTitle);
+        check(`${page.key}: Person name is exactly "Tharunkumar"`, person?.name === 'Tharunkumar');
+        check(`${page.key}: Person jobTitle is exactly "Founder & CEO"`, person?.jobTitle === 'Founder & CEO');
+        check(`${page.key}: Person uses the stable entity @id`, person?.['@id'] === `${SITE.founderUrl}#person`);
         check(`${page.key}: Person works for Azemax`, (person?.worksFor as { '@id'?: string })?.['@id'] === `${SITE.origin}/#organization`);
         check(`${page.key}: Person profile URL is canonical`, person?.url === SITE.founderUrl);
         check(`${page.key}: Person has the verified portrait`, (person?.image as { url?: string })?.url === `${SITE.origin}${LEADERSHIP.photo}`);
+        check(
+            `${page.key}: Person sameAs includes the official personal website`,
+            Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderExternalUrl),
+        );
         check(
             `${page.key}: Person sameAs includes the verified LinkedIn profile`,
             Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderLinkedInUrl),
@@ -162,10 +184,7 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
             `${page.key}: Person sameAs includes the founder X profile`,
             Array.isArray(person?.sameAs) && (person?.sameAs as string[]).includes(SITE.founderXUrl),
         );
-        check(
-            `${page.key}: Person has no alternative display name`,
-            !Array.isArray(person?.alternateName) || !(person?.alternateName as string[]).includes('Tharunkumar T'),
-        );
+        check(`${page.key}: Person has no alternateName property`, person?.alternateName === undefined);
         check(
             `${page.key}: Person publishes software focus areas`,
             Array.isArray(person?.knowsAbout) && (person?.knowsAbout as string[]).includes('Software development'),
@@ -268,6 +287,10 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
         check(`${name}: has a footer`, html.includes('<footer'));
         check(`${name}: links home`, html.includes('href="/"'));
         check(`${name}: contains no localhost URL`, !html.includes('localhost') && !html.includes('127.0.0.1'));
+        check(
+            `${name}: uses only the canonical founder name`,
+            !/\bTharun\s+Kumar\b/i.test(html) && !/\bTharunkumar\s+T\b/i.test(html),
+        );
     }
 
     const about = renderToStaticMarkup(createElement(AboutPage));
@@ -293,6 +316,14 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
     const productSummary = renderToStaticMarkup(createElement(ProductSummary));
     check('home summary positions Azemax as a startup', productSummary.includes('emerging technology startup'));
     check('home summary names Azemax Studio as the product', productSummary.includes('product of Azemax'));
+    check('home summary uses the canonical founder name', productSummary.includes('Tharunkumar'));
+    check(
+        'home summary names the founder role',
+        productSummary.includes(`${escapeHtml(SITE.founderName)}</a>`) &&
+            productSummary.includes(
+                `, ${escapeHtml(SITE.founderJobTitle)} of ${escapeHtml(SITE.companyName)}`,
+            ),
+    );
 
     const contact = renderToStaticMarkup(createElement(ContactPage));
     check('contact exposes the support email', contact.includes(`mailto:${SITE.supportEmail}`));
@@ -301,7 +332,10 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
 
     const faq = renderToStaticMarkup(createElement(FaqPage));
     check('faq renders every visible answer', FAQ_ITEMS.every((item) => faq.includes(item.question)));
-    check('faq answers are in the DOM, not only the schema', FAQ_ITEMS.every((item) => faq.includes(item.answer)));
+    check(
+        'faq answers are in the DOM, not only the schema',
+        FAQ_ITEMS.every((item) => faq.includes(escapeHtml(item.answer))),
+    );
     check('faq explains what Azemax is', FAQ_ITEMS.some((item) => item.id === 'what-is-azemax'));
     check('faq explains who Tharunkumar is', FAQ_ITEMS.some((item) => item.id === 'who-is-tharunkumar'));
 
@@ -312,14 +346,32 @@ import { ProductSummary } from '../src/components/Landing/Sections/ProductSummar
         ['leadership', createElement(LeadershipPage)],
     ] as const) {
         const html = renderToStaticMarkup(element);
-        check(`${name}: names the founder and CEO`, html.includes(leaderName) && html.includes(roleLabel));
+        check(
+            `${name}: names the founder and CEO`,
+            html.includes(escapeHtml(leaderName)) && html.includes(escapeHtml(roleLabel)),
+        );
         check(`${name}: links the founder profile`, html.includes(`href="${LEADERSHIP.profilePath}"`));
         check(`${name}: positions Azemax as a startup`, html.includes('emerging technology startup'));
     }
 
+    const leadership = renderToStaticMarkup(createElement(LeadershipPage));
+    check('leadership links the founder personal website', leadership.includes(SITE.founderExternalUrl));
+    check('leadership links the founder LinkedIn profile', leadership.includes(SITE.founderLinkedInUrl));
+    check('leadership links the founder X profile', leadership.includes(SITE.founderXUrl));
+    check(
+        'leadership describes the founder as Founder & CEO',
+        leadership.includes(escapeHtml(LEADERSHIP.jobTitle)),
+    );
+
     const founder = renderToStaticMarkup(createElement(FounderProfilePage));
-    check('founder: names the founder and CEO', founder.includes(leaderName) && founder.includes(roleLabel));
-    check('founder: renders the verified portrait', founder.includes(LEADERSHIP.photo) && founder.includes(LEADERSHIP.photoAlt));
+    check(
+        'founder: names the founder and CEO',
+        founder.includes(escapeHtml(leaderName)) && founder.includes(escapeHtml(roleLabel)),
+    );
+    check(
+        'founder: renders the verified portrait',
+        founder.includes(LEADERSHIP.photo) && founder.includes(escapeHtml(LEADERSHIP.photoAlt)),
+    );
     check('founder: states the canonical profile URL', founder.includes(LEADERSHIP.profileUrl));
     check('founder: publishes responsibilities', LEADERSHIP.responsibilities.every((item) => founder.includes(item)));
     check('founder: states the company positioning', founder.includes('emerging technology startup'));

@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
+import { SITE } from '../../../seo/site';
 
 const CAPABILITIES = [
   {
@@ -97,9 +98,9 @@ export const ProductSummary: React.FC = memo(() => {
               href="/leadership/tharunkumar"
               className="rounded text-[#C7D6ED] underline decoration-[#4F8CFF]/40 underline-offset-2 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F8CFF]/60"
             >
-              Tharunkumar
+              {SITE.founderName}
             </a>
-            . Read more <a
+            , {SITE.founderJobTitle} of {SITE.companyName}. Read more <a
               href="/about"
               className="rounded text-[#C7D6ED] underline decoration-[#4F8CFF]/40 underline-offset-2 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F8CFF]/60"
             >

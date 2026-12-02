@@ -202,10 +202,25 @@ for (const page of PUBLIC_PAGE_LIST) {
       check(org?.sameAs?.includes(SITE.azemaxInstagramUrl), `${file}: Organization Instagram reference is missing`);
       check(org?.sameAs?.includes(SITE.azemaxRedditUrl), `${file}: Organization Reddit reference is missing`);
       check(org?.sameAs?.includes(SITE.azemaxLinkedInUrl), `${file}: Organization LinkedIn company reference is missing`);
+      check(
+        data['@graph'].filter((node) => node['@type'] === 'Organization').length === 1,
+        `${file}: expected exactly one Organization entity`,
+      );
+      check(
+        data['@graph'].filter((node) => node['@type'] === 'Person').length === 1,
+        `${file}: expected exactly one Person entity`,
+      );
       const person = data['@graph'].find((node) => node['@type'] === 'Person');
       check(person?.name === SITE.founderName, `${file}: Person name is wrong`);
+      check(person?.name === 'Tharunkumar', `${file}: Person name is not the official founder name`);
+      check(person?.alternateName === undefined, `${file}: Person must not publish an alternateName`);
       check(person?.jobTitle === SITE.founderJobTitle, `${file}: Person jobTitle is wrong`);
+      check(person?.jobTitle === 'Founder & CEO', `${file}: Person jobTitle is not "Founder & CEO"`);
+      check(person?.['@id'] === `${SITE.founderUrl}#person`, `${file}: Person @id is not stable`);
       check(person?.url === SITE.founderUrl, `${file}: Person URL is wrong`);
+      check(person?.sameAs?.includes(SITE.founderExternalUrl), `${file}: Person personal website is missing`);
+      check(person?.sameAs?.includes(SITE.founderLinkedInUrl), `${file}: Person LinkedIn profile is missing`);
+      check(person?.sameAs?.includes(SITE.founderXUrl), `${file}: Person X profile is missing`);
       check(person?.worksFor?.['@id'] === `${SITE.origin}/#organization`, `${file}: Person worksFor is wrong`);
       check(person?.knowsAbout?.includes('Software development'), `${file}: Person focus areas are missing`);
       if (page.key === 'founder') {
@@ -230,6 +245,10 @@ for (const page of PUBLIC_PAGE_LIST) {
   check(!html.includes('http://localhost'), `${file}: contains a localhost URL`);
   check(!html.includes('127.0.0.1'), `${file}: contains a loopback URL`);
   check(!html.includes('example.com'), `${file}: contains a placeholder domain`);
+
+  // The official founder name must be the only variant in public output.
+  check(!/\bTharun\s+Kumar\b/i.test(html), `${file}: contains a non-canonical founder name variant`);
+  check(!/\bTharunkumar\s+T\b/i.test(html), `${file}: contains a non-canonical founder name variant`);
 }
 
 // Private and 404 documents must never be indexable and must not carry a

@@ -39,9 +39,9 @@ export const LEADERSHIP = {
         '/img/tharunkumar-avatar-512.webp 512w, /img/tharunkumar-avatar-960.webp 960w',
     photoWidth: 960,
     photoHeight: 960,
-    photoAlt: 'Portrait of Tharunkumar, founder and CEO of Azemax',
+    photoAlt: 'Portrait of Tharunkumar, Founder & CEO of Azemax',
     summary:
-        'Tharunkumar is the founder and CEO of Azemax, an emerging technology startup building AI-powered software products, developer tools, and modern web applications. He leads the organization and its work on Azemax Studio.',
+        'Tharunkumar is the Founder & CEO of Azemax, an emerging technology startup building AI-powered software products, developer tools, and modern web applications. He leads the organization and its work on Azemax Studio.',
     bio: [
         'Tharunkumar founded Azemax and serves as its chief executive. Azemax is an emerging technology startup focused on artificial intelligence, developer tools, software engineering, intelligent automation, and modern web applications.',
         'As a young entrepreneur, he leads the organization’s direction and product work. Azemax Studio, the company’s browser-based AI code editor and agentic development workspace, combines a Monaco editing surface with an AI assistant that can inspect and change workspace files, sandboxed code execution, diagnostics, and optional bring-your-own-key model configuration.',
@@ -125,7 +125,7 @@ export const LEADERSHIP = {
             label: 'X (Twitter)',
             href: SITE.founderXUrl,
             external: true,
-            note: 'Official X account for Tharunkumar.',
+            note: 'Official X account for Tharunkumar, Founder & CEO of Azemax.',
         },
         {
             label: 'Azemax on GitHub',

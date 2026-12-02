@@ -60,6 +60,8 @@ function websiteNode(): Record<string, unknown> {
 }
 
 function personNode(): Record<string, unknown> {
+    // Deliberately no alternateName: the official public name is exactly
+    // "Tharunkumar" and alternate spellings must not be emitted.
     const node: Record<string, unknown> = {
         '@type': 'Person',
         '@id': PERSON_ID,

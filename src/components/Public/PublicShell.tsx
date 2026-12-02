@@ -180,7 +180,7 @@ export const PublicShell: React.FC<PublicShellProps> = ({
                             >
                                 {LEADERSHIP.name}
                             </a>
-                            .
+                            , {LEADERSHIP.jobTitle}.
                         </p>
                     </div>
 

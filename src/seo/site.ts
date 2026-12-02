@@ -31,7 +31,7 @@ export const SITE = {
     language: 'en',
     /** Public name of the founder and CEO. */
     founderName: 'Tharunkumar',
-    founderJobTitle: 'Founder and CEO',
+    founderJobTitle: 'Founder & CEO',
     /** Canonical, on-site profile page for the founder/CEO. */
     founderProfilePath: '/leadership/tharunkumar',
     founderUrl: 'https://www.azemax.com/leadership/tharunkumar',
@@ -103,7 +103,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/',
         title: 'Azemax Studio — AI Code Editor from Azemax',
         description:
-            'Azemax Studio is a browser-based AI code editor from Azemax, an emerging technology startup. It combines Monaco, an agentic assistant, and sandboxed code execution.',
+            'Azemax Studio is a browser-based AI code editor from Azemax, an emerging technology startup founded and led by Tharunkumar. It combines Monaco, an agentic assistant, and sandboxed code execution.',
         label: 'Home',
         lastmod: '2026-11-20',
         indexable: true,
@@ -158,7 +158,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/about',
         title: 'About Azemax — Emerging AI Technology Startup',
         description:
-            'Azemax is an emerging technology startup building AI-powered software products, developer tools, and modern web applications. Learn about Azemax Studio and its founder.',
+            'Azemax is an emerging technology startup building AI-powered software products, developer tools, and modern web applications. Learn about Azemax Studio and Tharunkumar, Founder & CEO.',
         label: 'About',
         lastmod: '2026-11-20',
         indexable: true,
@@ -167,9 +167,9 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
     leadership: {
         key: 'leadership',
         path: '/leadership',
-        title: 'Azemax Leadership — Founder and CEO',
+        title: 'Azemax Leadership — Founder & CEO',
         description:
-            'The published leadership of Azemax, an emerging technology startup: Tharunkumar, founder and CEO. Read his official role, responsibilities, and verified profiles.',
+            'The published leadership of Azemax, an emerging technology startup: Tharunkumar, Founder & CEO. Read his official role, responsibilities, and verified profiles.',
         label: 'Leadership',
         lastmod: '2026-11-20',
         indexable: true,
@@ -180,14 +180,14 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/leadership/tharunkumar',
         title: 'Tharunkumar — Founder & CEO of Azemax | Official Profile',
         description:
-            'Official profile of Tharunkumar, 20-year-old founder and CEO of Azemax, an emerging technology startup. Read his biography, role, vision, and verified professional links.',
+            'Official profile of Tharunkumar, 20-year-old Founder & CEO of Azemax, an emerging technology startup. Read his biography, role, vision, and verified professional links.',
         label: 'Tharunkumar',
         parent: { label: 'Leadership', path: '/leadership' },
         lastmod: '2026-11-20',
         indexable: true,
         ogType: 'profile',
         ogImage: '/img/tharunkumar-og.jpg',
-        ogImageAlt: 'Tharunkumar — Founder and CEO of Azemax',
+        ogImageAlt: 'Tharunkumar — Founder & CEO of Azemax',
     },
     privacy: {
         key: 'privacy',
