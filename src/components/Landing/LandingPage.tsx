@@ -1,6 +1,7 @@
 import React, { memo, useLayoutEffect } from 'react';
 import './Landing.css';
 import { LandingNav } from './Navigation/LandingNav';
+import { ProductDetails } from './Sections/ProductDetails';
 import { ProductSummary } from './Sections/ProductSummary';
 import { LandingFooter } from './Footer/LandingFooter';
 
@@ -22,6 +23,7 @@ export const LandingPage: React.FC<LandingPageProps> = memo(({ onNavigateToApp, 
       <LandingNav onEnterWorkspace={onNavigateToApp} onSignIn={onSignIn} />
       <main id="main-content" tabIndex={-1}>
         <ProductSummary onEnterWorkspace={onNavigateToApp} />
+        <ProductDetails />
       </main>
       <LandingFooter />
     </div>

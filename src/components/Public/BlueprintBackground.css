@@ -1,10 +1,11 @@
-/* Keep the grid fixed above the animated spotlight. */
+/* The section owns the grid position. Only the light layer moves. */
 .az-blueprint {
-  --az-grid-cell: 26px;
-  --az-grid-major: 104px;
-  --az-grid-line: #567fba26;
-  --az-grid-axis: #6795ce38;
-  --az-grid-light: #12325c9c;
+  --az-grid-cell: 48px;
+  --az-grid-line: #80addb28;
+  --az-grid-focus: 74% 74%;
+  --az-grid-falloff: 47% 61%;
+  --az-grid-texture: 51% 59% at var(--az-grid-focus);
+  --az-grid-glow: #20549738;
   --az-grid-strength: .64;
   position: absolute;
   display: block;
@@ -15,17 +16,15 @@
   contain: paint;
   background: #060a11;
   opacity: var(--az-grid-strength);
-  mask-image: radial-gradient(ellipse 82% 100% at 54% 35%, #000 20%, #0007 64%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 70%, transparent);
 }
 .az-blueprint[data-tone="hero"] {
-  --az-grid-cell: 32px;
-  --az-grid-major: 128px;
-  --az-grid-line: #567fba36;
-  --az-grid-axis: #78a6e14d;
-  --az-grid-light: #1a458399;
+  --az-grid-focus: 50% 69%;
+  --az-grid-falloff: 54% 42%;
+  --az-grid-line: #84afe041;
+  --az-grid-texture: 73% 52% at 50% 65%;
+  --az-grid-glow: #2668b651;
   --az-grid-strength: 1;
-  mask-image:
-    radial-gradient(ellipse 67% 86% at 50% 43%, #000 24%, #000a 65%, transparent 100%);
 }
 .az-blueprint[data-tone="static"] {
   --az-grid-strength: .33;
@@ -35,31 +34,34 @@
   inset: 0;
 }
 .az-blueprint-light {
-  inset: -16% -12%;
-  background: radial-gradient(ellipse 43% 47% at 55% 54%, var(--az-grid-light), transparent 100%);
-  opacity: .75;
+  inset: -10%;
+  background: radial-gradient(ellipse var(--az-grid-falloff) at var(--az-grid-focus),
+    var(--az-grid-glow), transparent 85%);
+  opacity: .72;
 }
 .az-blueprint-grid {
   background-image:
-    linear-gradient(var(--az-grid-axis) 1px, transparent 1px),
-    linear-gradient(90deg, var(--az-grid-axis) 1px, transparent 1px),
     linear-gradient(var(--az-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--az-grid-line) 1px, transparent 1px);
-  background-size:
-    var(--az-grid-major) var(--az-grid-major), var(--az-grid-major) var(--az-grid-major),
-    var(--az-grid-cell) var(--az-grid-cell), var(--az-grid-cell) var(--az-grid-cell);
-  background-position: 0 0;
+  background-size: var(--az-grid-cell) var(--az-grid-cell);
+  background-position: center;
+  mask-image: radial-gradient(ellipse var(--az-grid-texture),
+    #000 24%, #000b 53%, #0005 73%, #0001 90%, transparent 100%);
 }
 @media (max-width: 600px) {
-  .az-blueprint[data-tone="hero"] { --az-grid-cell: 24px; --az-grid-major: 96px; }
+  .az-blueprint { --az-grid-cell: 40px; }
+  .az-blueprint[data-tone="hero"] {
+    --az-grid-focus: 50% 64%;
+    --az-grid-texture: 77% 49% at 50% 62%;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .az-blueprint[data-blueprint-motion] .az-blueprint-light {
-    animation: az-blueprint-drift 4.8s cubic-bezier(.32, .08, .45, 1) both paused;
+    animation: az-blueprint-drift 22s ease-in-out infinite paused;
   }
   .az-blueprint[data-blueprint-visible] .az-blueprint-light { animation-play-state: running; }
 }
 @keyframes az-blueprint-drift {
-  from { transform: translate3d(-7%, -6%, 0); opacity: .65; }
-  to { transform: translate3d(8%, 4%, 0); opacity: .91; }
+  0%, 100% { transform: translate3d(-3%, 1%, 0); opacity: .68; }
+  50% { transform: translate3d(3%, -1%, 0); opacity: .78; }
 }
