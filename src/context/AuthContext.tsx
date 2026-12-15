@@ -3,7 +3,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 import { API_BASE, ApiError } from '../utils/apiClient';
 import { setCurrentUserId } from '../utils/userStorage';
 import { resetAccountSyncStatus } from '../core/sync/syncStatus';
-import { authHeaders, setIdToken, clearIdToken, ensureIdToken, authFailureMessage } from '../utils/authToken';
+import { authHeaders, setIdToken, clearIdToken, authFailureMessage } from '../utils/authToken';
 import {
     isFirebaseClientConfigured,
     getFirebaseAuth,
@@ -73,40 +73,9 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/**
- * Provider-derived account state. Google identities are always treated as
- * verified (Google asserts the email); email/password accounts must confirm
- * their address before `authenticated`.
- */
-function statusForFirebaseUser(fbUser: FirebaseUser): AuthStatus {
-    const googleLinked = fbUser.providerData.some((p) => p.providerId === 'google.com');
-    return fbUser.emailVerified || googleLinked ? 'authenticated' : 'verification-required';
-}
-
-/**
- * Local storage is namespaced by the stable Firebase UID, not the application
- * database row id. The backend may be unreachable during the first sign-in and
- * reconcile later; using the provider UID means the account keeps the same
- * local namespace across that transition instead of appearing to lose its
- * workspace, settings, and chats.
- */
-function withStableStorageId(profile: AuthUser, fbUser: FirebaseUser | null): AuthUser {
-    if (!fbUser) return profile;
-    return { ...profile, id: fbUser.uid, firebaseUid: fbUser.uid };
-}
-
-/** Project a provider user into the app profile when the backend is unreachable. */
-function fallbackUserFor(fbUser: FirebaseUser): AuthUser {
-    return {
-        id: fbUser.uid,
-        email: fbUser.email || '',
-        displayName: fbUser.displayName || null,
-        photoUrl: fbUser.photoURL || null,
-        emailVerified: fbUser.emailVerified,
-        provider: fbUser.providerData[0]?.providerId || 'password',
-        firebaseUid: fbUser.uid,
-        createdAt: fbUser.metadata.creationTime || new Date().toISOString(),
-    };
+/** Use the same local storage namespace for an account in every environment. */
+function withStableStorageId(profile: AuthUser, user: FirebaseUser): AuthUser {
+    return { ...profile, id: user.uid, firebaseUid: user.uid };
 }
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
@@ -115,6 +84,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
         res = await fetch(`${API_BASE}${path}`, {
             method: 'POST',
             credentials: 'include',
+            signal: AbortSignal.timeout(20_000),
             headers: {
                 'Content-Type': 'application/json',
                 ...authHeaders(),
@@ -168,71 +138,70 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
         resetAccountSyncStatus();
     }, []);
 
-    // Sync a verified Firebase identity with the Azemax backend (/api/auth/sync).
-    // forceRefresh mints a fresh ID token (used at explicit login/signup/
-    // verification events so the server sees current claims); the init
-    // listener uses the cached token to avoid a round trip on every load.
-    const syncWithBackend = useCallback(async (fbUser: FirebaseUser, forceRefresh = false): Promise<AuthUser | null> => {
+    const pendingSync = useRef<{ token: string; result: Promise<{ user: AuthUser }> } | null>(null);
+    const recovery = useRef<Promise<void> | null>(null);
+
+    // Firebase establishes identity. The Studio API must also accept the session
+    // before the editor mounts and starts making account requests.
+    const completeSession = useCallback(async (fbUser: FirebaseUser, forceRefresh = false): Promise<AuthStatus> => {
+        const isCurrent = () => getFirebaseAuth()?.currentUser?.uid === fbUser.uid;
+        let sync: typeof pendingSync.current = null;
         try {
-            const idToken = await fbUser.getIdToken(forceRefresh);
-            // Cache the provider token immediately so subsequent API calls are
-            // authenticated even if the sync round trip is slow.
-            setIdToken(idToken);
-            const data = await request<{ user: AuthUser }>('/auth/sync', { idToken });
-            return data.user ?? null;
+            const token = await fbUser.getIdToken(forceRefresh);
+            if (!isCurrent()) return 'unauthenticated';
+            setFirebaseUser(fbUser);
+
+            sync = pendingSync.current;
+            if (sync?.token !== token) {
+                sync = { token, result: request<{ user: AuthUser }>('/auth/sync', { idToken: token }) };
+                pendingSync.current = sync;
+            }
+            const data = await sync.result;
+            if (!isCurrent() || pendingSync.current !== sync) return 'unauthenticated';
+            if (!data.user) throw new Error('Studio could not load your account. Please retry.');
+
+            const profile = withStableStorageId(data.user, fbUser);
+            const nextStatus = profile.emailVerified ? 'authenticated' : 'verification-required';
+            setIdToken(token);
+            setUser(profile);
+            setCurrentUserId(profile.id);
+            setError(null);
+            setStatus(nextStatus);
+            return nextStatus;
         } catch (err) {
-            console.warn('[Auth] Sync with backend failed:', err);
-            return null;
+            if (!isCurrent() || (sync && pendingSync.current !== sync)) return 'unauthenticated';
+            clearIdToken();
+            setFirebaseUser(fbUser);
+            setUser(null);
+            setCurrentUserId(null);
+            setError(mapFirebaseError(err));
+            setStatus('error');
+            return 'error';
         }
     }, []);
 
-    // Refresh application profile from /api/auth/me (used by the retry panel).
     const refresh = useCallback(async () => {
-        if (!hasFirebase) {
-            applySignedOut();
-            setLoading(false);
-            return;
-        }
-        setLoading(true);
-        setError(null);
-        try {
-            const token = await ensureIdToken(true);
-            if (!token) {
-                applySignedOut();
-                return;
-            }
-            const res = await fetch(`${API_BASE}/auth/me`, {
-                credentials: 'include',
-                headers: { ...authHeaders() },
-            });
-            if (!res.ok) {
-                applySignedOut();
-                return;
-            }
-            const data = (await res.json().catch(() => ({}))) as { user?: AuthUser };
-            const activeFbUser = getFirebaseAuth()?.currentUser ?? firebaseUser ?? null;
-            if (!activeFbUser) {
-                // The provider ended the session while this request was in
-                // flight; never apply a stale profile.
-                applySignedOut();
-                return;
-            }
-            if (data.user) {
-                // Prefer the SDK's current user if the listener state has not
-                // settled yet; both resolve to the same stable UID.
-                const profile = withStableStorageId(data.user, activeFbUser);
-                setUser(profile);
-                setCurrentUserId(profile.id);
-                setStatus(data.user.emailVerified ? 'authenticated' : 'verification-required');
+        if (recovery.current) return recovery.current;
+        const activeUser = getFirebaseAuth()?.currentUser;
+        if (!activeUser) {
+            if (hasFirebase && !getFirebaseAuth()) {
+                setError('Firebase Authentication failed to initialize. Reload this page to retry.');
+                setStatus('error');
             } else {
                 applySignedOut();
             }
-        } catch {
-            applySignedOut();
-        } finally {
-            setLoading(false);
+            return;
         }
-    }, [hasFirebase, firebaseUser, applySignedOut]);
+
+        setLoading(true);
+        pendingSync.current = null;
+        const attempt = completeSession(activeUser, true).then(() => {}).finally(() => {
+            recovery.current = null;
+            setLoading(false);
+        });
+        recovery.current = attempt;
+        return attempt;
+    }, [hasFirebase, applySignedOut, completeSession]);
 
     // Initialize the single Firebase identity listener.
     useEffect(() => {
@@ -255,60 +224,35 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
             return;
         }
 
-        // Resolve any pending redirect sign-in (popup-blocked fallback).
-        void checkRedirectAuth().catch(() => {});
+        let active = true;
+        void checkRedirectAuth().catch((err: unknown) => {
+            if (active) setError(mapFirebaseError(err));
+        });
 
-        const unsubscribe = subscribeToAuthState((fbUser, token) => {
-            // Keep the in-memory credential in lockstep with the SDK: a token
-            // refresh (or sign-out) is reflected here, never cached stale.
-            setIdToken(token);
-            setFirebaseUser(fbUser);
-
+        const unsubscribe = subscribeToAuthState((fbUser) => {
             if (!fbUser) {
+                pendingSync.current = null;
                 applySignedOut();
                 setLoading(false);
                 return;
             }
 
-            void (async () => {
-                const nextStatus = statusForFirebaseUser(fbUser);
-                const synced = await syncWithBackend(fbUser);
-                // A slow sync must never apply after the provider has signed
-                // out or switched identity (otherwise a stale response could
-                // resurrect the previous account's UI state).
-                if (getFirebaseAuth()?.currentUser?.uid !== fbUser.uid) return;
-                if (synced) {
-                    const profile = withStableStorageId(synced, fbUser);
-                    setUser(profile);
-                    setCurrentUserId(profile.id);
-                } else {
-                    // Backend unreachable (e.g. cold start): the provider is
-                    // still authoritative for the session, so surface the
-                    // verified provider profile. Protected APIs remain guarded
-                    // server-side and reject with 401 until a sync succeeds.
-                    const fallback = fallbackUserFor(fbUser);
-                    setUser(fallback);
-                    setCurrentUserId(fallback.id);
-                }
-                setStatus(nextStatus);
-                setLoading(false);
-            })();
+            void completeSession(fbUser).finally(() => {
+                if (active && getFirebaseAuth()?.currentUser?.uid === fbUser.uid) setLoading(false);
+            });
         });
 
         const onUnauthorized = () => {
-            // The cached credential was rejected; drop it and return to the
-            // gate. End the provider session too, so a reload cannot silently
-            // restore a credential the server has already rejected.
-            applySignedOut();
-            void signOutFirebase().catch(() => {});
+            void refresh();
         };
         window.addEventListener('azemax:unauthorized', onUnauthorized);
 
         return () => {
+            active = false;
             unsubscribe?.();
             window.removeEventListener('azemax:unauthorized', onUnauthorized);
         };
-    }, [hasFirebase, syncWithBackend, applySignedOut]);
+    }, [hasFirebase, completeSession, applySignedOut, refresh]);
 
     const runCredentialOp = useCallback(async (
         op: () => Promise<{ ok: boolean; status: AuthStatus; fbUser?: FirebaseUser | null }>,
@@ -335,26 +279,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
             try {
                 const cred = await signInWithEmail(email, pass);
                 if (!cred.user) return { ok: false, status: 'unauthenticated' as AuthStatus };
-                setFirebaseUser(cred.user);
-                const nextStatus = statusForFirebaseUser(cred.user);
-                const synced = await syncWithBackend(cred.user, true);
-                if (synced) {
-                    const profile = withStableStorageId(synced, cred.user);
-                    setUser(profile);
-                    setCurrentUserId(profile.id);
-                } else {
-                    const fallback = fallbackUserFor(cred.user);
-                    setUser(fallback);
-                    setCurrentUserId(fallback.id);
-                }
-                setStatus(nextStatus);
-                return { ok: true, status: nextStatus };
+                const nextStatus = await completeSession(cred.user);
+                return { ok: nextStatus === 'authenticated' || nextStatus === 'verification-required', status: nextStatus };
             } catch (err: unknown) {
                 setError(mapFirebaseError(err));
                 return { ok: false, status: 'unauthenticated' as AuthStatus };
             }
         });
-    }, [hasFirebase, runCredentialOp, syncWithBackend]);
+    }, [hasFirebase, runCredentialOp, completeSession]);
 
     const signup = useCallback((email: string, pass: string, displayName?: string): Promise<AuthResult> => {
         if (!hasFirebase) {
@@ -365,19 +297,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
             try {
                 const outcome = await signUpWithEmail(email, pass, displayName);
                 if (!outcome.user) return { ok: false, status: 'unauthenticated' as AuthStatus };
-                setFirebaseUser(outcome.user);
-                const nextStatus = statusForFirebaseUser(outcome.user);
-                const synced = await syncWithBackend(outcome.user, true);
-                if (synced) {
-                    const profile = withStableStorageId(synced, outcome.user);
-                    setUser(profile);
-                    setCurrentUserId(profile.id);
-                } else {
-                    const fallback = fallbackUserFor(outcome.user);
-                    setUser(fallback);
-                    setCurrentUserId(fallback.id);
+                const nextStatus = await completeSession(outcome.user);
+                if (nextStatus !== 'authenticated' && nextStatus !== 'verification-required') {
+                    return { ok: false, status: nextStatus };
                 }
-                setStatus(nextStatus);
                 if (!outcome.verificationSent) {
                     setError(
                         outcome.verificationError ||
@@ -390,7 +313,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
                 return { ok: false, status: 'unauthenticated' as AuthStatus };
             }
         });
-    }, [hasFirebase, runCredentialOp, syncWithBackend]);
+    }, [hasFirebase, runCredentialOp, completeSession]);
 
     const loginWithGoogle = useCallback((): Promise<AuthResult> => {
         if (!hasFirebase) {
@@ -400,27 +323,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
         return runCredentialOp(async () => {
             try {
                 const cred = await signInWithGoogle();
-                if (!cred.user) return { ok: false, status: 'unauthenticated' as AuthStatus };
-                setFirebaseUser(cred.user);
-                const nextStatus = statusForFirebaseUser(cred.user);
-                const synced = await syncWithBackend(cred.user, true);
-                if (synced) {
-                    const profile = withStableStorageId(synced, cred.user);
-                    setUser(profile);
-                    setCurrentUserId(profile.id);
-                } else {
-                    const fallback = fallbackUserFor(cred.user);
-                    setUser(fallback);
-                    setCurrentUserId(fallback.id);
-                }
-                setStatus(nextStatus);
-                return { ok: true, status: nextStatus };
+                if (!cred?.user) return { ok: false, status: 'unauthenticated' as AuthStatus };
+                const nextStatus = await completeSession(cred.user);
+                return { ok: nextStatus === 'authenticated' || nextStatus === 'verification-required', status: nextStatus };
             } catch (err: unknown) {
                 setError(mapFirebaseError(err));
                 return { ok: false, status: 'unauthenticated' as AuthStatus };
             }
         });
-    }, [hasFirebase, runCredentialOp, syncWithBackend]);
+    }, [hasFirebase, runCredentialOp, completeSession]);
 
     const sendPasswordResetEmailAction = useCallback(async (email: string): Promise<void> => {
         setError(null);
@@ -459,31 +370,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = memo(({ children 
         try {
             await reloadFirebaseUser(firebaseUser);
             if (getFirebaseAuth()?.currentUser?.uid !== firebaseUser.uid) return false;
-            if (firebaseUser.emailVerified) {
-                // Fresh token so the backend records the now-verified state.
-                const synced = await syncWithBackend(firebaseUser, true);
-                if (getFirebaseAuth()?.currentUser?.uid !== firebaseUser.uid) return false;
-                if (synced) {
-                    const profile = withStableStorageId(synced, firebaseUser);
-                    setUser(profile);
-                    setCurrentUserId(profile.id);
-                } else {
-                    // The provider is authoritative for verification even if
-                    // the backend is cold; reflect it locally so the gate can
-                    // open. Protected APIs still fail closed until sync works.
-                    const fallback = fallbackUserFor(firebaseUser);
-                    setUser(fallback);
-                    setCurrentUserId(fallback.id);
-                }
-                setStatus('authenticated');
-                return true;
-            }
-            return false;
+            return firebaseUser.emailVerified && (await completeSession(firebaseUser, true)) === 'authenticated';
         } catch (err) {
             console.warn('[Auth] Check verification failed:', err);
             return false;
         }
-    }, [firebaseUser, syncWithBackend]);
+    }, [firebaseUser, completeSession]);
 
     const logout = useCallback(async () => {
         setLoading(true);

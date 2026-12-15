@@ -53,7 +53,7 @@ they provide the same protection without the extra store.
 |------|-------------|-------|
 | Email + password sign-up | `signUpWithEmail()` → `/signup` | Creates the Firebase account, sends the verification email, and reports honestly when that send fails. |
 | Email + password sign-in | `signInWithEmail()` → `/login` | Unverified accounts land on `/verify-email`; they never reach the workspace. |
-| Google sign-in | `signInWithGoogle()` → `/login` | Popup with a redirect fallback when the popup is blocked. `/auth/callback` resolves the redirect. The button is hidden when Firebase is not configured. |
+| Google sign-in | `signInWithGoogle()` → `/login` | Google opens in a popup. With a same-origin Firebase auth helper, a blocked popup falls back to redirect. Other deployments show a retry message. The button stays visible and explains when Firebase is unconfigured. |
 | Password reset | `sendPasswordReset()` → `/forgot-password` | Generic success (no account enumeration). Transport/configuration failures are reported so the user can retry. |
 | Email verification | `/verify-email` | Explicit "I've verified" check plus resend with a 60 s cooldown. No polling loop. |
 | Backend identity sync | `POST /api/auth/sync` | Verifies the ID token, upserts the app user, returns the public profile. |
@@ -176,7 +176,7 @@ Authentication never falls open.
   `/api/auth/sync` returns 503. There is no bypass flag that turns this into
   authenticated access.
 - **Frontend without Firebase config:** the auth forms still render (so input
-  validation remains usable and testable), the Google button is hidden, and
+  validation remains usable and testable), the Google button is disabled, and
   every credential operation fails with an explicit
   "Firebase Authentication is not configured on this deployment" message. The
   workspace is never rendered.
@@ -195,21 +195,16 @@ Authentication never falls open.
 | Status | Meaning | UI |
 |--------|---------|----|
 | `initializing` | Firebase listener has not settled yet | Branded spinner |
-| `authenticated` | Signed in and provider-verified email | Workspace |
+| `authenticated` | Studio API confirmed the account and its verified email | Workspace |
 | `verification-required` | Signed in, email not verified | Verification pane |
 | `unauthenticated` | No signed-in Firebase user | Sign-in pane |
-| `error` | Firebase SDK could not initialize | Fail-closed retry panel |
+| `error` | Firebase SDK initialization or Studio session setup failed | Retry panel |
 
-Credential failures set the `error` message but leave `status` as
-`unauthenticated`. `error` as a *status* is reserved for an unrecoverable
-client initialization failure.
-
-The listener uses `onIdTokenChanged`, so a token refresh or sign-out updates
-the in-memory credential immediately. `syncWithBackend` mints a fresh token at
-explicit sign-in, sign-up, and verification events so the server observes
-current claims. If the backend is unreachable (for example a cold start), the
-provider profile is shown as a fallback, but protected APIs stay guarded
-server-side and reject until a sync succeeds.
+Credential failures leave the sign-in form available. After Firebase sign-in,
+Studio waits for the API to synchronize the account before opening the editor.
+If the API is temporarily unavailable, the retry panel keeps the Firebase
+identity and can retry with a refreshed token. Backend authorization is still
+required for protected API requests.
 
 ## Required configuration
 
@@ -267,6 +262,13 @@ then redeploy.
 | `npx vitest run tests/authFlow.test.ts tests/authVerify.test.ts tests/authRouter.test.ts tests/authTransport.test.ts` | Frontend state policy, error mapping, route classification, open-redirect protection, deliverability guard, transport headers, per-pane copy. |
 | `npm run test:e2e:auth` | Fail-closed E2E against an isolated stack (no Firebase configuration): the workspace is locked, auth forms render, validation and focus work, and no guest affordance exists. |
 | `npm run test:e2e` | Editor E2E. Specs that need a signed-in session use `tests/e2e/_auth.ts` and skip unless real credentials are supplied. |
+
+### Local Google sign-in
+Use the same Firebase project for the browser and the API. Set
+`VITE_FIREBASE_PROJECT_ID` in `.env.local` and `FIREBASE_PROJECT_ID` in
+`.env`, then restart both processes. With its default development settings,
+the API verifies the signed Firebase ID token using the configured project ID.
+Production uses the configured Admin credentials and revocation policy.
 
 ### Authenticated E2E (manual, requires live credentials)
 

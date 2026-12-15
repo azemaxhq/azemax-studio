@@ -150,17 +150,16 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate, redirectUrl 
             <AuthHeading title={copy.title} description={copy.description} />
 
             <div className="mt-6 space-y-4">
-                {isFirebaseConfigured ? (
-                    <div className="space-y-4">
-                        <GoogleButton
-                            onClick={handleGoogleSignUp}
-                            loading={googleSubmitting}
-                            disabled={submitting}
-                            text="Sign up with Google"
-                        />
-                        <AuthDivider label="or register with email" />
-                    </div>
-                ) : null}
+                <div className="space-y-4">
+                    <GoogleButton
+                        onClick={handleGoogleSignUp}
+                        loading={googleSubmitting}
+                        disabled={submitting}
+                        unavailable={!isFirebaseConfigured}
+                        text="Sign up with Google"
+                    />
+                    <AuthDivider label="or register with email" />
+                </div>
 
                 {error ? (
                     <AuthAlert kind="error" ref={alertRef}>

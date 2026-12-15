@@ -5,7 +5,7 @@
  * which mutates the same tags after client-side navigation.
  */
 
-import { SITE, absoluteUrl, type PrivatePage, type PublicPage } from './site';
+import { SITE, SITE_THEMES, absoluteUrl, type PrivatePage, type PublicPage } from './site';
 import { buildStructuredData } from './structuredData';
 
 export const SEO_BLOCK_START = '<!-- azemax:seo:start -->';
@@ -31,6 +31,10 @@ function serializeJsonLd(value: unknown): string {
 
 function meta(name: string, content: string, attribute: 'name' | 'property' = 'name'): string {
     return `<meta ${attribute}="${escapeHtml(name)}" content="${escapeHtml(content)}" />`;
+}
+
+function themeBlock(theme: keyof typeof SITE_THEMES): string[] {
+    return [meta('theme-color', SITE_THEMES[theme].color), meta('color-scheme', SITE_THEMES[theme].scheme)];
 }
 
 function imageMimeType(path: string): string {
@@ -65,6 +69,7 @@ export function renderPublicHead(page: PublicPage): string {
 
     const tags = [
         `<title>${escapeHtml(page.title)}</title>`,
+        ...themeBlock('dark'),
         meta('description', page.description),
         `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
         meta(
@@ -75,7 +80,7 @@ export function renderPublicHead(page: PublicPage): string {
         meta('og:description', page.description, 'property'),
         meta('og:type', page.ogType, 'property'),
         meta('og:url', canonical, 'property'),
-        meta('og:site_name', SITE.companyName, 'property'),
+        meta('og:site_name', SITE.name, 'property'),
         meta('og:locale', SITE.locale, 'property'),
         meta('og:image', image, 'property'),
         meta('og:image:type', imageMimeType(page.ogImage ?? SITE.ogImagePath), 'property'),
@@ -107,12 +112,13 @@ export function renderPublicHead(page: PublicPage): string {
 export function renderPrivateHead(page: PrivatePage): string {
     const tags = [
         `<title>${escapeHtml(page.title)}</title>`,
+        ...themeBlock('dark'),
         meta('description', page.description),
         meta('robots', 'noindex, nofollow, noarchive'),
         meta('og:title', page.title, 'property'),
         meta('og:description', page.description, 'property'),
         meta('og:type', 'website', 'property'),
-        meta('og:site_name', SITE.companyName, 'property'),
+        meta('og:site_name', SITE.name, 'property'),
         ...twitterBlock(page.title, page.description, `${SITE.origin}${SITE.ogImagePath}`),
     ];
     return `${SEO_BLOCK_START}\n  ${tags.join('\n  ')}\n  ${SEO_BLOCK_END}`;
@@ -120,8 +126,9 @@ export function renderPrivateHead(page: PrivatePage): string {
 
 export function renderNotFoundHead(): string {
     const tags = [
-        '<title>Page not found — Azemax Studio</title>',
-        meta('description', 'The requested page could not be found on Azemax Studio.'),
+        '<title>Page not found — Azemax</title>',
+        ...themeBlock('light'),
+        meta('description', 'The requested page could not be found on the Azemax website.'),
         meta('robots', 'noindex, nofollow, noarchive'),
     ];
     return `${SEO_BLOCK_START}\n  ${tags.join('\n  ')}\n  ${SEO_BLOCK_END}`;

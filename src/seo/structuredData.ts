@@ -1,32 +1,11 @@
-/**
- * JSON-LD construction for the public site.
- *
- * Rules encoded here:
- *  - Azemax is modelled as an emerging technology startup behind Azemax
- *    Studio. No legal entity, address, VAT, or revenue claims are made.
- *  - The founder/CEO is a single Person entity referenced by @id everywhere,
- *    so Google sees one person connected to one organization rather than
- *    duplicate person objects on different pages.
- *  - No offers, prices, ratings, reviews, awards, or customer counts are
- *    emitted because none are verified on the public site.
- *  - SoftwareApplication featureList only names capabilities that exist in the
- *    shipped product.
- *  - FAQPage is generated from the same data that renders the visible answers.
- */
-
+// FAQ schema reuses the questions and answers rendered on the product site.
 import { FAQ_ITEMS } from '../content/faqs';
-import { LEADERSHIP } from '../content/leadership';
-import { SITE, absoluteUrl, type PublicPage } from './site';
+import { BRAND } from '../core/branding';
+import { PUBLIC_PAGES, SITE, absoluteUrl, type PublicPage } from './site';
 
-const ORGANIZATION_ID = `${SITE.origin}/#organization`;
+const ORGANIZATION_ID = SITE.publisherId;
 const WEBSITE_ID = `${SITE.origin}/#website`;
 const SOFTWARE_ID = `${SITE.origin}/#software`;
-const PERSON_ID = `${SITE.founderUrl}#person`;
-const PROFILE_PAGE_ID = `${SITE.founderUrl}#webpage`;
-
-const SOFTWARE_DESCRIPTION =
-    'Azemax Studio is a browser-based AI code editor from Azemax, an emerging technology startup. It has a Monaco editing surface, an agentic assistant that can inspect and propose changes across workspace files, sandboxed code execution, diagnostics, and bring-your-own-key AI provider configuration.';
-
 const FEATURE_LIST = [
     'Monaco-based code editor with multi-tab editing and a workspace file tree',
     'Agentic AI assistant with read, search, write, rename, and delete tools',
@@ -43,10 +22,8 @@ function websiteNode(): Record<string, unknown> {
         '@type': 'WebSite',
         '@id': WEBSITE_ID,
         url: SITE.url,
-        name: SITE.companyName,
-        alternateName: [SITE.name],
-        description:
-            'Official website for Azemax, an emerging technology startup, and its product Azemax Studio.',
+        name: SITE.name,
+        description: PUBLIC_PAGES.home.description,
         inLanguage: SITE.language,
         publisher: { '@id': ORGANIZATION_ID },
         image: {
@@ -59,74 +36,12 @@ function websiteNode(): Record<string, unknown> {
     };
 }
 
-function personNode(): Record<string, unknown> {
-    // Deliberately no alternateName: the official public name is exactly
-    // "Tharunkumar" and alternate spellings must not be emitted.
-    const node: Record<string, unknown> = {
-        '@type': 'Person',
-        '@id': PERSON_ID,
-        name: LEADERSHIP.name,
-        jobTitle: LEADERSHIP.jobTitle,
-        url: LEADERSHIP.profileUrl,
-        description: LEADERSHIP.summary,
-        worksFor: { '@id': ORGANIZATION_ID },
-        mainEntityOfPage: { '@id': PROFILE_PAGE_ID },
-        sameAs: [...LEADERSHIP.sameAs],
-        knowsAbout: [...LEADERSHIP.knowsAbout],
-    };
-
-    if (LEADERSHIP.photo) {
-        node.image = {
-            '@type': 'ImageObject',
-            url: `${SITE.origin}${LEADERSHIP.photo}`,
-            width: LEADERSHIP.photoWidth,
-            height: LEADERSHIP.photoHeight,
-            caption: LEADERSHIP.photoAlt,
-        };
-    }
-
-    return node;
-}
-
 function organizationNode(): Record<string, unknown> {
     return {
         '@type': 'Organization',
         '@id': ORGANIZATION_ID,
         name: SITE.companyName,
-        url: SITE.url,
-        logo: {
-            '@type': 'ImageObject',
-            url: `${SITE.origin}/img/icon-512.png`,
-            width: 512,
-            height: 512,
-            caption: 'Azemax logo',
-        },
-        description: SITE.companyDescription,
-        email: SITE.supportEmail,
-        sameAs: [
-            SITE.githubOrgUrl,
-            SITE.azemaxXUrl,
-            SITE.azemaxInstagramUrl,
-            SITE.azemaxRedditUrl,
-            SITE.azemaxLinkedInUrl,
-        ],
-        knowsAbout: [...SITE.companyFocus],
-        slogan:
-            'Useful, intelligent, and accessible technology for the AI era.',
-        contactPoint: [
-            {
-                '@type': 'ContactPoint',
-                contactType: 'customer service',
-                email: SITE.supportEmail,
-            },
-        ],
-        founder: { '@id': PERSON_ID },
-        employee: [{ '@id': PERSON_ID }],
-        brand: {
-            '@type': 'Brand',
-            name: SITE.name,
-            logo: `${SITE.origin}/img/icon-512.png`,
-        },
+        url: SITE.companyUrl,
     };
 }
 
@@ -138,12 +53,12 @@ function softwareNode(): Record<string, unknown> {
         alternateName: ['Azemax AI Code Editor'],
         applicationCategory: 'DeveloperApplication',
         applicationSubCategory: 'AI code editor',
-        operatingSystem: 'Any (web browser)',
+        operatingSystem: 'Web browser',
         browserRequirements:
-            'Requires JavaScript and a current version of Chrome, Firefox, Safari, or Edge.',
+            'Requires JavaScript, internet access, and a current desktop browser.',
         url: SITE.url,
-        description: SOFTWARE_DESCRIPTION,
-        softwareVersion: '1.0.0-beta',
+        description: PUBLIC_PAGES.home.description,
+        softwareVersion: BRAND.version,
         isAccessibleForFree: true,
         publisher: { '@id': ORGANIZATION_ID },
         sameAs: [SITE.githubUrl],
@@ -231,55 +146,6 @@ function pageNode(page: PublicPage): Record<string, unknown> {
         base['datePublished'] = page.publishedDate;
     }
 
-    if (page.key === 'contact') {
-        return {
-            ...base,
-            '@type': 'ContactPage',
-            mainEntity: { '@id': ORGANIZATION_ID },
-        };
-    }
-
-    if (page.key === 'about') {
-        return {
-            ...base,
-            '@type': 'AboutPage',
-            about: { '@id': ORGANIZATION_ID },
-            mainEntity: { '@id': ORGANIZATION_ID },
-            breadcrumb: { '@id': `${canonical}#breadcrumb` },
-        };
-    }
-
-    if (page.key === 'leadership') {
-        return {
-            ...base,
-            '@type': 'CollectionPage',
-            about: { '@id': ORGANIZATION_ID },
-            mainEntity: {
-                '@type': 'ItemList',
-                '@id': `${canonical}#leadership`,
-                name: 'Azemax leadership',
-                itemListElement: [
-                    {
-                        '@type': 'ListItem',
-                        position: 1,
-                        item: { '@id': PERSON_ID },
-                    },
-                ],
-            },
-            breadcrumb: { '@id': `${canonical}#breadcrumb` },
-        };
-    }
-
-    if (page.key === 'founder') {
-        return {
-            ...base,
-            '@type': 'ProfilePage',
-            about: { '@id': PERSON_ID },
-            mainEntity: { '@id': PERSON_ID },
-            breadcrumb: { '@id': `${canonical}#breadcrumb` },
-        };
-    }
-
     const node: Record<string, unknown> = {
         ...base,
         '@type': 'WebPage',
@@ -305,13 +171,12 @@ function pageNode(page: PublicPage): Record<string, unknown> {
 /**
  * Build the complete JSON-LD graph for one public page. The graph is replaced
  * wholesale on client-side navigation, so every page carries the shared
- * WebSite/Organization/Person entities plus its own node.
+ * WebSite and publisher entities plus its own node.
  */
 export function buildStructuredData(page: PublicPage): Record<string, unknown> {
     const graph: Record<string, unknown>[] = [
         websiteNode(),
         organizationNode(),
-        personNode(),
     ];
 
     if (

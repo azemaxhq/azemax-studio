@@ -11,7 +11,7 @@ export const BRAND = {
   tagline: 'Build beyond limits.',
   logoSrc: '/img/azemax-mark-128.png',
   logoPublicPath: '/img/azemax-mark-128.png',
-  website: 'https://www.azemax.com',
+  website: 'https://studio.azemax.com',
 } as const;
 
 export const PRODUCT_NAME = BRAND.name;

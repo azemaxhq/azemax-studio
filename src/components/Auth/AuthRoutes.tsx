@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { AuthRecovery } from './AuthRecovery';
 import { LoginPage } from './LoginPage';
 import { SignupPage } from './SignupPage';
 import { ForgotPasswordPage } from './ForgotPasswordPage';
@@ -61,8 +62,10 @@ export function AuthRoutes({ path }: { path: string }) {
     // Don't flash a form before we know whether a session exists.
     if (status === 'initializing') return <AuthSplash label="Restoring your session…" />;
 
+    if (status === 'error') return <AuthRecovery />;
+
     if (route === '/auth/callback') {
-        return <AuthCallback redirect={redirect} />;
+        return <AuthCallback onNavigate={go} />;
     }
 
     // Signed in but email not verified: the login/signup panes are dead ends,
@@ -106,22 +109,12 @@ function AuthSplash({ label }: { label: string }) {
  * AuthProvider init; this pane simply waits for that to settle, then forwards
  * the user (or returns them to login on failure). Bounded — never hangs.
  */
-function AuthCallback({ redirect }: { redirect: string }) {
-    const { status, user } = useAuth();
+function AuthCallback({ onNavigate }: { onNavigate: (path: string) => void }) {
+    const { status } = useAuth();
 
     useEffect(() => {
-        if (status === 'authenticated' && user) {
-            navigate(redirect);
-            return;
-        }
-        if (status === 'unauthenticated' || status === 'error') {
-            navigate('/login');
-            return;
-        }
-        // Give the provider SDK a bounded window to resolve the redirect.
-        const timer = window.setTimeout(() => navigate('/login'), 15000);
-        return () => window.clearTimeout(timer);
-    }, [status, user, redirect]);
+        onNavigate(status === 'verification-required' ? '/verify-email' : '/login');
+    }, [status, onNavigate]);
 
     return <AuthSplash label="Completing sign-in…" />;
 }

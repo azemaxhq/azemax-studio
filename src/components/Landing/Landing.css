@@ -55,18 +55,12 @@
   --az-duration-slow: 300ms;
 }
 
-html {
-  /* scroll-padding-top intentionally NOT here — [id] rule below is sufficient
-     and avoids fighting the app's root scroll container on non-landing views. */
-  scroll-behavior: smooth;
-}
-
 html.az-no-smooth {
   scroll-behavior: auto;
 }
 
-/* Anchor offset for fixed 56px nav. Applied to all #id targets. */
-[id] {
+/* Keep landing anchors clear of the sticky landing header. */
+.az-landing-root [id] {
   scroll-margin-top: 64px;
 }
 
@@ -189,10 +183,6 @@ html.az-landing-active #root {
   font-family: var(--az-font-sans);
   min-height: 100vh;
   width: 100%;
-  /* overflow-x:hidden (not clip) — clip breaks Safari ≤16 and some
-     Chromium layout paths. hidden creates a block formatting context
-     which is what we actually want for out-of-flow children. */
-  overflow-x: hidden;
   position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

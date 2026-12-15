@@ -8,7 +8,6 @@ import {
     AuthDivider,
     AuthField,
     AuthFooterRow,
-    AuthHeading,
     AuthLinkButton,
     PasswordField,
 } from './primitives';
@@ -39,11 +38,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectUrl = 
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const alertRef = useRef<HTMLDivElement>(null);
-
-    // A provider error must not outlive the pane the user navigated from.
-    useEffect(() => {
-        clearError();
-    }, [clearError]);
 
     // Move focus to a freshly surfaced provider failure (visible + announced).
     useEffect(() => {
@@ -101,20 +95,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectUrl = 
     }, [busy, clearError, loginWithGoogle, onNavigate, redirectUrl]);
 
     return (
-        <AuthLayout headline={copy.brandHeadline} subheadline={copy.brandSubheadline}>
-            <AuthHeading title={copy.title} description={copy.description} />
+        <AuthLayout variant="sign-in" headline={copy.brandHeadline} subheadline={copy.brandSubheadline}>
+            <header className="az-sign-in-intro">
+                <h1>{copy.title}</h1>
+                <p>{copy.description}</p>
+            </header>
 
-            <div className="mt-7 space-y-5">
-                {isFirebaseConfigured ? (
-                    <div className="space-y-4">
-                        <GoogleButton
-                            onClick={handleGoogleSignIn}
-                            loading={googleSubmitting}
-                            disabled={submitting}
-                        />
-                        <AuthDivider label="or continue with email" />
-                    </div>
-                ) : null}
+            <div className="az-sign-in-controls">
+                <div className="az-sign-in-google">
+                    <GoogleButton
+                        onClick={handleGoogleSignIn}
+                        loading={googleSubmitting}
+                        disabled={submitting}
+                        unavailable={!isFirebaseConfigured}
+                    />
+                    <AuthDivider label="or continue with email" />
+                </div>
 
                 {error ? (
                     <AuthAlert kind="error" ref={alertRef}>
@@ -157,7 +153,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectUrl = 
                         labelAction={
                             <AuthLinkButton
                                 subtle
-                                onClick={() => onNavigate('/forgot-password')}
+                                onClick={() => { clearError(); onNavigate('/forgot-password'); }}
                                 className="text-[12px]"
                             >
                                 Forgot password?
@@ -175,7 +171,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectUrl = 
                         loading={submitting}
                         loadingLabel="Signing in…"
                         disabled={googleSubmitting}
-                        className="mt-1"
+                        className="az-sign-in-submit"
                     >
                         <span>Sign in</span>
                         <ArrowRight size={15} aria-hidden="true" />
@@ -186,7 +182,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectUrl = 
                     <p className="text-center">
                         New to Azemax?{' '}
                         <AuthLinkButton
-                            onClick={() => onNavigate('/signup')}
+                            onClick={() => { clearError(); onNavigate('/signup'); }}
                             className="text-[12px]"
                         >
                             Create an account

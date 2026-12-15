@@ -18,6 +18,7 @@ import {
     getPrivatePage,
     getPublicPage,
     SITE,
+    SITE_THEMES,
     type PrivatePage,
     type PublicPage,
 } from './site';
@@ -43,6 +44,11 @@ function upsertMeta(attribute: MetaAttribute, key: string, content: string): voi
 function removeMeta(attribute: MetaAttribute, key: string): void {
     if (typeof document === 'undefined') return;
     document.head.querySelectorAll(`meta[${attribute}="${key}"]`).forEach((el) => el.remove());
+}
+
+function applyTheme(theme: keyof typeof SITE_THEMES): void {
+    upsertMeta('name', 'theme-color', SITE_THEMES[theme].color);
+    upsertMeta('name', 'color-scheme', SITE_THEMES[theme].scheme);
 }
 
 function upsertCanonical(href: string | null): void {
@@ -97,7 +103,7 @@ function applyOpenGraph(page: {
     upsertMeta('property', 'og:title', page.title);
     upsertMeta('property', 'og:description', page.description);
     upsertMeta('property', 'og:type', page.ogType);
-    upsertMeta('property', 'og:site_name', SITE.companyName);
+    upsertMeta('property', 'og:site_name', SITE.name);
     upsertMeta('property', 'og:locale', SITE.locale);
     upsertMeta('property', 'og:image', image);
     upsertMeta('property', 'og:image:type', imageMimeType(page.ogImage ?? SITE.ogImagePath));
@@ -121,6 +127,7 @@ function applyOpenGraph(page: {
 function applyPublic(page: PublicPage): void {
     const canonical = absoluteUrl(page.path);
     document.title = page.title;
+    applyTheme('dark');
     upsertMeta('name', 'description', page.description);
     upsertMeta(
         'name',
@@ -152,6 +159,7 @@ function applyPublic(page: PublicPage): void {
 
 function applyPrivate(page: PrivatePage): void {
     document.title = page.title;
+    applyTheme('dark');
     upsertMeta('name', 'description', page.description);
     upsertMeta('name', 'robots', 'noindex, nofollow, noarchive');
     upsertCanonical(null);
@@ -166,9 +174,10 @@ function applyPrivate(page: PrivatePage): void {
 }
 
 function applyNotFound(): void {
-    const title = 'Page not found — Azemax Studio';
-    const description = 'The requested page could not be found on Azemax Studio.';
+    const title = 'Page not found — Azemax';
+    const description = 'The requested page could not be found on the Azemax website.';
     document.title = title;
+    applyTheme('light');
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', 'noindex, nofollow, noarchive');
     upsertCanonical(null);

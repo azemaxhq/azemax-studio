@@ -2,29 +2,19 @@ import React from 'react';
 import { ArrowUpRight, Info, ShieldAlert } from 'lucide-react';
 
 export function PageHero({
-    eyebrow,
     title,
     intro,
     meta,
 }: {
-    eyebrow: string;
     title: React.ReactNode;
     intro: React.ReactNode;
     meta?: React.ReactNode;
 }) {
     return (
-        <header className="border-b border-[var(--az-border-subtle)] pb-8">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--az-accent)]">
-                <span aria-hidden="true" className="h-px w-5 bg-[var(--az-accent)]/60" />
-                {eyebrow}
-            </p>
-            <h1 className="mt-4 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--az-text)] sm:text-[46px]">
-                {title}
-            </h1>
-            <div className="mt-5 max-w-3xl space-y-3 text-[15.5px] leading-[1.75] text-[var(--az-text-secondary)]">
-                {intro}
-            </div>
-            {meta ? <div className="mt-5 text-[12px] text-[var(--az-text-muted)]">{meta}</div> : null}
+        <header className="az-public-page-hero">
+            <h1 className="az-public-page-title">{title}</h1>
+            <div className="az-public-page-intro">{intro}</div>
+            {meta ? <p className="az-public-page-meta">{meta}</p> : null}
         </header>
     );
 }
@@ -32,23 +22,21 @@ export function PageHero({
 export function ArticleSection({
     id,
     title,
+    headingLevel = 2,
+    className,
     children,
 }: {
     id: string;
     title: string;
+    headingLevel?: 2 | 3;
+    className?: string;
     children: React.ReactNode;
 }) {
+    const Heading = headingLevel === 2 ? 'h2' : 'h3';
     return (
-        <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24">
-            <h2
-                id={`${id}-heading`}
-                className="text-[22px] font-semibold tracking-[-0.015em] text-[var(--az-text)] sm:text-[25px]"
-            >
-                {title}
-            </h2>
-            <div className="mt-4 space-y-4 text-[15px] leading-[1.75] text-[var(--az-text-secondary)]">
-                {children}
-            </div>
+        <section id={id} aria-labelledby={`${id}-heading`} className={className}>
+            <Heading id={`${id}-heading`} className="az-public-section-title">{title}</Heading>
+            <div className="az-public-prose">{children}</div>
         </section>
     );
 }
@@ -74,7 +62,7 @@ export function TextLink({
         <a
             href={href}
             {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="rounded font-medium text-[var(--az-accent)] underline decoration-[var(--az-accent)]/40 underline-offset-2 transition-colors hover:text-[var(--az-accent-hover)] hover:decoration-[var(--az-accent-hover)]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--az-accent)]/50"
+            className="az-public-text-link"
         >
             {children}
             {external ? (
@@ -122,13 +110,13 @@ export function CodeBlock({
     label?: string;
 }) {
     return (
-        <figure className="overflow-hidden rounded-[var(--az-radius-md)] border border-[var(--az-border)] bg-[var(--az-bg-subtle)]">
+        <figure className="az-code-block">
             {label ? (
-                <figcaption className="border-b border-[var(--az-border-subtle)] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--az-text-muted)]">
+                <figcaption>
                     {label}
                 </figcaption>
             ) : null}
-            <pre className="overflow-x-auto px-4 py-3.5 text-[12.5px] leading-relaxed text-[var(--az-text-secondary)]">
+            <pre tabIndex={0}>
                 <code>{children}</code>
             </pre>
         </figure>
@@ -145,7 +133,7 @@ export function DataTable({
     rows: readonly (readonly React.ReactNode[])[];
 }) {
     return (
-        <div className="overflow-x-auto rounded-[var(--az-radius-md)] border border-[var(--az-border)]">
+        <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-[var(--az-radius-md)] border border-[var(--az-border)]">
             <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
                 <caption className="sr-only">{caption}</caption>
                 <thead className="bg-[var(--az-surface-2)]">

@@ -24,18 +24,6 @@ const DocsPage = lazy(() =>
 const FaqPage = lazy(() =>
   import('./components/Public/FaqPage').then((m) => ({ default: m.FaqPage })),
 );
-const ContactPage = lazy(() =>
-  import('./components/Public/ContactPage').then((m) => ({ default: m.ContactPage })),
-);
-const AboutPage = lazy(() =>
-  import('./components/Public/AboutPage').then((m) => ({ default: m.AboutPage })),
-);
-const LeadershipPage = lazy(() =>
-  import('./components/Public/LeadershipPage').then((m) => ({ default: m.LeadershipPage })),
-);
-const FounderProfilePage = lazy(() =>
-  import('./components/Public/FounderProfilePage').then((m) => ({ default: m.FounderProfilePage })),
-);
 
 // Firebase, the IDE providers, Monaco, and the terminal all live behind this
 // boundary. They are never part of the landing bundle.
@@ -100,10 +88,6 @@ function PublicRoute({ path }: { path: string }) {
       {page.key === 'features' ? <FeaturesPage /> : null}
       {page.key === 'docs' ? <DocsPage /> : null}
       {page.key === 'faq' ? <FaqPage /> : null}
-      {page.key === 'contact' ? <ContactPage /> : null}
-      {page.key === 'about' ? <AboutPage /> : null}
-      {page.key === 'leadership' ? <LeadershipPage /> : null}
-      {page.key === 'founder' ? <FounderProfilePage /> : null}
     </Suspense>
   );
 }
@@ -157,8 +141,8 @@ export default function App() {
       }
       if (url.origin !== window.location.origin) return;
 
-      // Same document (including query-only changes) — let the browser handle.
-      if (url.pathname === window.location.pathname) return;
+      // Let the browser load cross-page deep links and scroll to the prerendered anchor.
+      if (url.hash || url.pathname === window.location.pathname) return;
 
       event.preventDefault();
       navigate(`${url.pathname}${url.search}${url.hash}`);

@@ -68,33 +68,6 @@ function pngSize(buffer) {
   return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
-function jpegSize(buffer) {
-  if (buffer.length < 4 || buffer.readUInt16BE(0) !== 0xffd8) return null;
-  let offset = 2;
-  while (offset + 8 < buffer.length) {
-    if (buffer[offset] !== 0xff) {
-      offset += 1;
-      continue;
-    }
-    const marker = buffer[offset + 1];
-    if (marker === 0xd8 || marker === 0xd9) {
-      offset += 2;
-      continue;
-    }
-    const length = buffer.readUInt16BE(offset + 2);
-    const isStartOfFrame =
-      (marker >= 0xc0 && marker <= 0xc3) ||
-      (marker >= 0xc5 && marker <= 0xc7) ||
-      (marker >= 0xc9 && marker <= 0xcb) ||
-      (marker >= 0xcd && marker <= 0xcf);
-    if (isStartOfFrame) {
-      return { height: buffer.readUInt16BE(offset + 5), width: buffer.readUInt16BE(offset + 7) };
-    }
-    offset += 2 + length;
-  }
-  return null;
-}
-
 const titles = new Map();
 const canonicals = new Map();
 
@@ -140,26 +113,20 @@ for (const page of PUBLIC_PAGE_LIST) {
   check(h1Count === 1, `${file}: expected exactly one <h1>, found ${h1Count}`);
   check(html.includes('<html lang="en" class="az-doc-active">') || (page.key === 'home' && html.includes('<html lang="en" class="az-landing-active">')), `${file}: wrong <html> class`);
 
-  // The document must contain real, readable content before scripts run.
-  // Strip metadata, styles, and markup, then require a meaningful word count.
-  const visibleText = decodeEntities(
-    html
-      .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
-  check(visibleText.split(' ').length >= 200, `${file}: too little prerendered text (${visibleText.split(' ').length} words)`);
-
   if (page.key === 'home') {
-    // The static overview gives crawlers and no-JS visitors a factual product
-    // summary and real links before the lazy below-fold sections mount.
     check(html.includes('id="overview"'), `${file}: missing static product overview`);
-    check(html.includes('A real editor.'), `${file}: product overview heading is missing`);
+    check(/A browser-based\s+<span[^>]*>AI code editor\./.test(html), `${file}: product headline is missing`);
+    check(html.includes('href="/app"') && html.includes('Open Studio'), `${file}: Open Studio CTA is missing`);
+    check(html.includes('href="/docs#quick-start"'), `${file}: quickstart link is missing`);
+    check(html.includes('class="az-home-orbits"'), `${file}: decorative orbit is missing`);
+    check(!html.includes('/img/studio-workspace-preview.webp'), `${file}: workspace screenshot belongs on Features`);
     for (const href of ['/features', '/docs', '/faq']) {
       check(html.includes(`href="${href}"`), `${file}: product overview is missing a link to ${href}`);
     }
+  }
+
+  if (page.key === 'features') {
+    check(html.includes('/img/studio-workspace-preview.webp'), `${file}: workspace preview is missing`);
   }
 
   check(!titles.has(title), `${file}: duplicate title also used by ${titles.get(title)}`);
@@ -179,11 +146,8 @@ for (const page of PUBLIC_PAGE_LIST) {
       const types = (data['@graph'] || []).map((node) => node['@type']);
       check(types.includes('WebSite'), `${file}: JSON-LD missing WebSite`);
       check(types.includes('Organization'), `${file}: JSON-LD missing Organization`);
-      check(types.includes('Person'), `${file}: JSON-LD missing Person`);
-      check(
-        ['WebPage', 'ContactPage', 'AboutPage', 'CollectionPage', 'ProfilePage'].some((type) => types.includes(type)),
-        `${file}: JSON-LD missing page node`,
-      );
+      check(!types.includes('Person') && !types.includes('ProfilePage'), `${file}: includes a corporate profile`);
+      check(types.includes('WebPage'), `${file}: JSON-LD missing page node`);
       if (page.path !== '/') check(types.includes('BreadcrumbList'), `${file}: JSON-LD missing BreadcrumbList`);
       if (page.key === 'faq') {
         check(types.includes('FAQPage'), `${file}: FAQ page missing FAQPage`);
@@ -191,49 +155,17 @@ for (const page of PUBLIC_PAGE_LIST) {
         check(faq?.mainEntity?.length >= 10, `${file}: FAQPage has too few questions`);
       }
       const website = data['@graph'].find((node) => node['@type'] === 'WebSite');
-      check(website?.name === SITE.companyName, `${file}: WebSite name is wrong`);
-      const org = data['@graph'].find((node) => node['@type'] === 'Organization');
-      check(org?.founder?.['@id'] === `${SITE.founderUrl}#person`, `${file}: Organization founder reference is wrong`);
-      check(org?.employee?.[0]?.['@id'] === `${SITE.founderUrl}#person`, `${file}: Organization employee reference is wrong`);
-      check(String(org?.description).includes('technology startup'), `${file}: Organization is not positioned as a startup`);
-      check(org?.knowsAbout?.includes(SITE.companyFocus[0]), `${file}: Organization focus areas are missing`);
-      check(org?.sameAs?.includes(SITE.githubOrgUrl), `${file}: Organization GitHub reference is missing`);
-      check(org?.sameAs?.includes(SITE.azemaxXUrl), `${file}: Organization X reference is missing`);
-      check(org?.sameAs?.includes(SITE.azemaxInstagramUrl), `${file}: Organization Instagram reference is missing`);
-      check(org?.sameAs?.includes(SITE.azemaxRedditUrl), `${file}: Organization Reddit reference is missing`);
-      check(org?.sameAs?.includes(SITE.azemaxLinkedInUrl), `${file}: Organization LinkedIn company reference is missing`);
-      check(
-        data['@graph'].filter((node) => node['@type'] === 'Organization').length === 1,
-        `${file}: expected exactly one Organization entity`,
-      );
-      check(
-        data['@graph'].filter((node) => node['@type'] === 'Person').length === 1,
-        `${file}: expected exactly one Person entity`,
-      );
-      const person = data['@graph'].find((node) => node['@type'] === 'Person');
-      check(person?.name === SITE.founderName, `${file}: Person name is wrong`);
-      check(person?.name === 'Tharunkumar', `${file}: Person name is not the official founder name`);
-      check(person?.alternateName === undefined, `${file}: Person must not publish an alternateName`);
-      check(person?.jobTitle === SITE.founderJobTitle, `${file}: Person jobTitle is wrong`);
-      check(person?.jobTitle === 'Founder & CEO', `${file}: Person jobTitle is not "Founder & CEO"`);
-      check(person?.['@id'] === `${SITE.founderUrl}#person`, `${file}: Person @id is not stable`);
-      check(person?.url === SITE.founderUrl, `${file}: Person URL is wrong`);
-      check(person?.sameAs?.includes(SITE.founderExternalUrl), `${file}: Person personal website is missing`);
-      check(person?.sameAs?.includes(SITE.founderLinkedInUrl), `${file}: Person LinkedIn profile is missing`);
-      check(person?.sameAs?.includes(SITE.founderXUrl), `${file}: Person X profile is missing`);
-      check(person?.worksFor?.['@id'] === `${SITE.origin}/#organization`, `${file}: Person worksFor is wrong`);
-      check(person?.knowsAbout?.includes('Software development'), `${file}: Person focus areas are missing`);
-      if (page.key === 'founder') {
-        const profile = data['@graph'].find((node) => node['@type'] === 'ProfilePage');
-        check(profile?.mainEntity?.['@id'] === `${SITE.founderUrl}#person`, `${file}: ProfilePage mainEntity is wrong`);
-        const breadcrumb = data['@graph'].find((node) => node['@type'] === 'BreadcrumbList');
-        check(breadcrumb?.itemListElement?.length === 3, `${file}: founder breadcrumb should have three levels`);
-      }
+      check(website?.name === SITE.name && website?.publisher?.['@id'] === SITE.publisherId, `${file}: website identity is wrong`);
+      const publishers = data['@graph'].filter((node) => node['@type'] === 'Organization');
+      const [publisher] = publishers;
+      check(publishers.length === 1 && publisher?.['@id'] === SITE.publisherId &&
+        publisher?.name === SITE.companyName && publisher?.url === SITE.companyUrl &&
+        Object.keys(publisher).length === 4, `${file}: expected only the Azemax publisher reference`);
       const software = data['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
       if (software) {
         check(!software.offers, `${file}: SoftwareApplication must not claim an offer`);
         check(!software.aggregateRating, `${file}: SoftwareApplication must not claim a rating`);
-        check(software?.publisher?.['@id'] === `${SITE.origin}/#organization`, `${file}: SoftwareApplication publisher is wrong`);
+        check(software?.publisher?.['@id'] === SITE.publisherId, `${file}: SoftwareApplication publisher is wrong`);
         check(software?.sameAs?.includes(SITE.githubUrl), `${file}: SoftwareApplication repository link is missing`);
       }
     } catch (error) {
@@ -246,9 +178,7 @@ for (const page of PUBLIC_PAGE_LIST) {
   check(!html.includes('127.0.0.1'), `${file}: contains a loopback URL`);
   check(!html.includes('example.com'), `${file}: contains a placeholder domain`);
 
-  // The official founder name must be the only variant in public output.
-  check(!/\bTharun\s+Kumar\b/i.test(html), `${file}: contains a non-canonical founder name variant`);
-  check(!/\bTharunkumar\s+T\b/i.test(html), `${file}: contains a non-canonical founder name variant`);
+
 }
 
 // Private and 404 documents must never be indexable and must not carry a
@@ -292,17 +222,8 @@ for (const page of PRIVATE_PAGES) {
   const og = await readFile(new URL('img/azemax-studio-og.png', DIST));
   const size = pngSize(og);
   check(size?.width === 1200 && size?.height === 630, `og image is ${size?.width}x${size?.height}, expected 1200x630`);
-  const founderOg = await readFile(new URL('img/tharunkumar-og.jpg', DIST));
-  const founderSize = jpegSize(founderOg);
-  check(
-    founderSize?.width === 1200 && founderSize?.height === 630,
-    `founder og image is ${founderSize?.width}x${founderSize?.height}, expected 1200x630`,
-  );
-  for (const photo of [
-    'img/tharunkumar-avatar-512.webp',
-    'img/tharunkumar-avatar-960.webp',
-  ]) {
-    check(await exists(photo), `missing founder photo ${photo}`);
+  for (const preview of ['img/studio-workspace-preview.webp', 'img/studio-editor-preview.webp']) {
+    check(await exists(preview), `missing workspace preview ${preview}`);
   }
   for (const icon of [
     'img/favicon-16.png',

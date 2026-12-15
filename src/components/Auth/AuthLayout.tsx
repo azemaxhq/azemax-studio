@@ -3,9 +3,11 @@ import { AzemaxLogo } from '../UI/AzemaxLogo';
 import { BRAND } from '../../core/branding';
 import { LEGAL_PATHS } from '../Legal/legalMeta';
 import { Sparkles } from 'lucide-react';
+import { SignInLayout } from './SignInLayout';
 
 interface AuthLayoutProps {
     children: React.ReactNode;
+    variant?: 'sign-in';
     /** Task-adapted brand-panel headline (desktop only). */
     headline: string;
     /** Task-adapted brand-panel supporting line (desktop only). */
@@ -33,6 +35,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
     children,
     headline,
     subheadline,
+    variant,
 }) => {
     // Prevent indexing of auth pages
     useEffect(() => {
@@ -48,6 +51,10 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             robots.setAttribute('content', 'index, follow');
         };
     }, []);
+
+    if (variant === 'sign-in') {
+        return <SignInLayout headline={headline} subheadline={subheadline}>{children}</SignInLayout>;
+    }
 
     return (
         <div className="az-auth flex h-full w-full bg-[var(--az-bg)] text-[var(--az-text)]">

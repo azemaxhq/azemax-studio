@@ -124,7 +124,7 @@ function createGoogleProvider(): GoogleAuthProvider {
     return provider;
 }
 
-export async function signInWithGoogle(): Promise<UserCredential> {
+export async function signInWithGoogle(): Promise<UserCredential | null> {
     const auth = getFirebaseAuth();
     if (!auth) {
         throw new Error('Firebase Authentication is not configured. Set VITE_FIREBASE_API_KEY and VITE_FIREBASE_PROJECT_ID.');
@@ -134,12 +134,15 @@ export async function signInWithGoogle(): Promise<UserCredential> {
     try {
         return await signInWithPopup(auth, provider);
     } catch (err: unknown) {
-        const error = err as { code?: string; message?: string };
-        if (error.code === 'auth/popup-blocked') {
-            // Fall back to redirect if popup was blocked
+        const error = err as { code?: string };
+        // A same-origin Firebase helper can complete a redirect even when the
+        // browser partitions third-party storage. Otherwise let the user retry
+        // the popup instead of silently sending them through a broken redirect.
+        if (error?.code === 'auth/popup-blocked' &&
+            typeof window !== 'undefined' &&
+            auth.app.options.authDomain === window.location.host) {
             await signInWithRedirect(auth, provider);
-            // Will navigate away, return dummy promise that will not resolve before reload
-            return new Promise(() => { });
+            return null;
         }
         throw err;
     }
@@ -148,11 +151,7 @@ export async function signInWithGoogle(): Promise<UserCredential> {
 export async function checkRedirectAuth(): Promise<UserCredential | null> {
     const auth = getFirebaseAuth();
     if (!auth) return null;
-    try {
-        return await getRedirectResult(auth);
-    } catch {
-        return null;
-    }
+    return getRedirectResult(auth);
 }
 
 export async function signInWithEmail(email: string, pass: string): Promise<UserCredential> {
@@ -309,8 +308,12 @@ export function mapFirebaseError(err: unknown): string {
             return 'Google sign-in was cancelled.';
         case 'auth/popup-blocked':
             return 'The sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+        case 'auth/unauthorized-domain':
+            return 'Google sign-in is unavailable on this address. Try studio.azemax.com or use your email and password.';
+        case 'auth/web-storage-unsupported':
+            return 'This browser is blocking storage needed for Google sign-in. Try a regular browser tab or sign in with email.';
         case 'auth/account-exists-with-different-credential':
-            return 'An account already exists with this email using a different sign-in method. Sign in that way first, then link Google from your account settings.';
+            return 'An account already exists with this email using a different sign-in method. Sign in using the original method.';
         case 'auth/credential-already-in-use':
             return 'This Google account is already linked to another Azemax account.';
         case 'auth/unauthorized-continue-uri':

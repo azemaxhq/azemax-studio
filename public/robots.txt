@@ -1,6 +1,6 @@
-# Azemax Studio robots.txt
-# Public product pages are crawlable. The authenticated workspace, auth
-# surfaces, and API are excluded from crawling; authentication remains the
+# Azemax robots.txt
+# Public company and product pages are crawlable. The authenticated workspace,
+# auth surfaces, and API are excluded from crawling; authentication remains the
 # actual access control for private data.
 
 User-agent: *
@@ -8,10 +8,6 @@ Allow: /
 Allow: /features
 Allow: /docs
 Allow: /faq
-Allow: /about
-Allow: /leadership
-Allow: /leadership/tharunkumar
-Allow: /contact
 Allow: /privacy
 Allow: /terms
 
@@ -24,4 +20,4 @@ Disallow: /verify-email
 Disallow: /auth/callback
 Disallow: /api/
 
-Sitemap: https://www.azemax.com/sitemap.xml
+Sitemap: https://studio.azemax.com/sitemap.xml

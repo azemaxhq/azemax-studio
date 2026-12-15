@@ -298,3 +298,9 @@ The Azemax name and logo are not granted for use by the software license; see th
 - [docs/SERVICES.md](docs/SERVICES.md) — frontend services and utilities
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — React component reference
 - [docs/FULL_DOCUMENTATION.md](docs/FULL_DOCUMENTATION.md) — comprehensive module reference
+
+## Production hosting after the company split
+
+Use a Vercel Vite project rooted here, Node 22.x, install with `npm ci`, build with `npm run build`, and publish `dist` at studio.azemax.com. Configure INDEXNOW_API_KEY for the production build, VITE_API_URL pointing to the existing backend including /api, and VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID and VITE_FIREBASE_APP_ID from the existing Firebase application. Keep server credentials on the backend. See render.yaml and .env.example for the Firebase Admin and optional model provider settings.
+
+Provision Studio first. Add studio.azemax.com to Firebase authorized domains and the backend CORS allowlist alongside the old origin during transition. Verify sign-in, callback, workspace and authenticated API access. Then attach www.azemax.com and azemax.com to the company Vercel project, redirect apex to www and verify legacy URLs. Remove the old CORS origin after cutover. The two applications have separate build roots and install dependencies independently.

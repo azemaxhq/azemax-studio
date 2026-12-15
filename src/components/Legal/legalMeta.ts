@@ -13,7 +13,7 @@ export const LEGAL = {
     /** Product / operator name as displayed. Not a registered corporate entity. */
     operator: 'Azemax Studio',
     product: 'Azemax Studio',
-    website: 'https://www.azemax.com',
+    website: 'https://studio.azemax.com',
     supportEmail: 'contact@azemax.com',
     effectiveDate: 'October 18, 2026',
     lastUpdated: 'October 18, 2026',

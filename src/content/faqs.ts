@@ -1,106 +1,95 @@
-/**
- * Canonical product FAQ. The same entries are rendered on /faq and emitted as
- * FAQPage structured data, so the markup and the schema cannot drift apart.
- *
- * Keep every answer grounded in the shipped implementation. Do not add
- * testimonials, adoption numbers, benchmarks, or pricing promises here.
- */
-
+// Shared by the visible FAQ and its structured data.
 export interface FaqItem {
     id: string;
+    topic: 'access' | 'ai' | 'data';
     question: string;
     answer: string;
+    guide: { href: string; label: string };
 }
 
 export const FAQ_ITEMS: readonly FaqItem[] = [
     {
-        id: 'what-is-azemax',
-        question: 'What is Azemax?',
-        answer:
-            'Azemax is an emerging technology startup building AI-powered software products, developer tools, and modern web technologies. Its public product is Azemax Studio, a browser-based AI code editor and agentic development workspace. The company website is https://www.azemax.com, and its public source repository is on GitHub.',
-    },
-    {
         id: 'what-is-azemax-studio',
+        topic: 'access',
         question: 'What is Azemax Studio?',
-        answer:
-            'Azemax Studio is a browser-based AI code editor and development workspace from Azemax. It combines a Monaco editing surface, a file tree and multi-tab workspace, an AI assistant that can inspect and change project files, code execution, and a diagnostics panel in one interface.',
-    },
-    {
-        id: 'who-leads-azemax',
-        question: 'Who founded Azemax, and who leads it?',
-        answer:
-            'Azemax was founded by Tharunkumar, who serves as Founder & CEO. He is responsible for the direction of the company and for its work on Azemax Studio. The official profile on this website records his role and responsibilities, and the About page publishes the company information. No other executives or leadership team members are publicly listed at this time.',
-    },
-    {
-        id: 'who-is-tharunkumar',
-        question: 'Who is Tharunkumar?',
-        answer:
-            'Tharunkumar is the Founder & CEO of Azemax, an emerging technology startup. He leads the company and its work on Azemax Studio, the browser-based AI code editor. His official profile at https://www.azemax.com/leadership/tharunkumar records his role, biography, and verified professional links. No other executives or leadership team members are publicly listed.',
+        answer: 'Studio is a browser-based AI code editor. You can edit project files, use AI assistance, and run supported code in one workspace.',
+        guide: { href: '/features', label: 'Explore Studio features' },
     },
     {
         id: 'install',
+        topic: 'access',
         question: 'Do I need to install anything?',
-        answer:
-            'No. Azemax Studio runs in a modern desktop browser such as Chrome, Firefox, Safari, or Edge. There is no desktop package or command-line installer for the hosted product. You need an account, and an internet connection, because authentication, workspace sync, AI requests, and hosted code execution use online services.',
+        answer: 'Studio runs in a current desktop browser such as Chrome, Firefox, Safari, or Edge. Use a signed-in account with an internet connection.',
+        guide: { href: '/docs#quick-start', label: 'Follow the quickstart' },
     },
     {
         id: 'api-key',
+        topic: 'ai',
         question: 'Do I need my own AI API key?',
-        answer:
-            'No. The default Azemax mode sends AI requests through the Azemax backend, which uses the service’s own model configuration. Bring Your Own Key is optional: it lets you route requests to your own provider account and choose the model yourself.',
+        answer: 'You can use Azemax Default without an API key. Bring Your Own Key is optional and routes requests through your provider account.',
+        guide: { href: '/docs#providers', label: 'Configure an AI provider' },
     },
     {
         id: 'providers',
+        topic: 'ai',
         question: 'Which AI providers and models can I use?',
-        answer:
-            'Bring Your Own Key supports OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, NVIDIA NIM, and any HTTPS endpoint that implements an OpenAI-compatible chat completions API. The settings panel offers a starter model list for each built-in provider and can fetch the provider’s model catalog when the provider supports it. Model availability and naming are controlled by the provider.',
+        answer: 'Bring Your Own Key supports OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, NVIDIA NIM, and compatible HTTPS endpoints. Each provider controls which models are available.',
+        guide: { href: '/docs#providers', label: 'See the provider list' },
     },
     {
         id: 'key-storage',
+        topic: 'data',
         question: 'Where are my provider API keys stored?',
-        answer:
-            'By default, a key is kept only in memory for the current browser tab and disappears when the tab closes. If you enable “Remember on this device,” the key is encrypted with a key derived from a passphrase you choose, and only the ciphertext is stored in the browser’s IndexedDB. In BYOK mode, requests go from your browser to the provider you selected, not through the Azemax AI backend. No browser-based storage can protect a key from malicious JavaScript running in an unlocked session, so use a restricted key and revoke it at the provider if it may have been exposed.',
+        answer: 'Keys stay in the current tab by default. “Remember on this device” stores an encrypted key in the browser and requires your passphrase to unlock it. BYOK requests go directly from your browser to the selected provider.',
+        guide: { href: '/docs#providers', label: 'Read about keys and storage' },
     },
     {
         id: 'agent-edits',
+        topic: 'ai',
         question: 'Does the AI agent change my files automatically?',
-        answer:
-            'Yes. Agent and Edit modes can create, modify, rename, and delete files in the workspace as part of a task; they are not read-only chat. The assistant reports which files it touched, and edits are validated against the workspace before they are written. AI output can still be wrong, so review the changed files and test the result. There is no automatic Git commit or guaranteed undo for every file operation, so keep backups of important work.',
+        answer: 'Agent and Edit modes can create, modify, rename, and delete files. Review the affected files and test the changes. Keep backups of important work.',
+        guide: { href: '/docs#assistant', label: 'Learn how assistant modes work' },
     },
     {
         id: 'custom-endpoint',
+        topic: 'ai',
         question: 'Can I connect a self-hosted or custom model endpoint?',
-        answer:
-            'Yes, through the Custom OpenAI-Compatible provider. Supply an HTTPS base URL and a model identifier, and the endpoint must accept OpenAI-style chat completion requests. Agent features that use tool calling require the endpoint to support tool or function calling. Endpoints that require client certificates, a VPN, or a browser extension are not supported.',
+        answer: 'Use Custom OpenAI-Compatible with an HTTPS base URL and a model ID. Agent tools require tool calling support from the endpoint.',
+        guide: { href: '/docs#providers', label: 'Set up a compatible endpoint' },
     },
     {
         id: 'languages',
+        topic: 'ai',
         question: 'Which languages can I run in the hosted workspace?',
-        answer:
-            'The hosted execution service supports Python, JavaScript, TypeScript, C, C++, Java, Ruby, PHP, Perl, Rust, Go, Swift, Lua, Bash, C#, Scala, and R. Compilers and runtimes are provided by the sandbox service, so exact versions can change. Execution is intended for learning, experiments, and small programs; it is not a production CI runner.',
+        answer: 'The hosted sandbox supports languages including Python, JavaScript, TypeScript, C, C++, and Java. The Run action sends the active file to the sandbox.',
+        guide: { href: '/docs#execution', label: 'See all languages and execution limits' },
     },
     {
         id: 'privacy',
+        topic: 'data',
         question: 'Does my code leave my device?',
-        answer:
-            'Yes, depending on the features you use. Signed-in workspaces and settings sync through Firebase. AI prompts and the code context you include are sent to your selected AI provider (BYOK) or to the Azemax backend (default mode). Code you run is sent to the hosted execution sandbox. Azemax does not sell your content, and the Privacy Policy describes the categories of data involved and the providers used. Do not paste secrets or regulated data into a tool you do not trust.',
+        answer: 'Signed-in projects sync through Firebase. AI prompts and included context go to your selected BYOK provider or the Azemax backend in default mode. Code sent through Run goes to the hosted sandbox.',
+        guide: { href: '/privacy', label: 'Read the Studio Privacy Policy' },
     },
     {
         id: 'free',
+        topic: 'access',
         question: 'Is Azemax Studio free?',
-        answer:
-            'Azemax Studio is in public beta and is currently offered free of charge; no payment card is collected by Azemax. If you use Bring Your Own Key, your AI provider bills your account directly under its own terms. No paid plans or future pricing are announced on this website, so do not treat the current beta arrangement as a permanent price commitment.',
+        answer: 'The hosted public beta is currently free. If you use your own key, your AI provider bills your account under its terms.',
+        guide: { href: '/docs#providers', label: 'Understand provider modes' },
     },
     {
         id: 'offline',
+        topic: 'access',
         question: 'Can I use Azemax Studio offline?',
-        answer:
-            'No. The hosted product needs a network connection for sign-in, workspace sync, AI requests, and code execution. The browser may cache static assets, but that does not make the workspace usable offline.',
+        answer: 'Studio needs an internet connection for sign-in, workspace sync, AI requests, and hosted runs.',
+        guide: { href: '/docs#troubleshooting', label: 'Troubleshoot access' },
     },
     {
         id: 'delete-data',
+        topic: 'data',
         question: 'How do I delete my account or my data?',
-        answer:
-            'You can delete individual projects, files, and conversations in the workspace, and you can clear browser storage for the site. Full self-service account deletion is not implemented yet. To close an account and request deletion of server-side data, email contact@azemax.com from the address associated with the account with the subject “Account deletion”. Deletion is currently handled manually, and Firebase authentication records may need to be removed separately on request.',
+        answer: 'You can delete projects and conversations in the workspace. For account and server-side data deletion, email contact@azemax.com from the address associated with your account.',
+        guide: { href: '/privacy', label: 'Read the data deletion policy' },
     },
 ];

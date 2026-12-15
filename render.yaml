@@ -15,7 +15,7 @@ services:
       - key: PORT
         value: 10000
       - key: CORS_ORIGIN
-        value: https://www.azemax.com,https://azemax.com
+        value: https://studio.azemax.com
       # --- Firebase Admin (REQUIRED in production) --------------------------
       # Firebase Authentication is the ONLY identity provider. The server
       # refuses to boot in production unless it can verify identity, so these

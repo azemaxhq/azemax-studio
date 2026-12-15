@@ -2,6 +2,7 @@ import React, { memo, useEffect, useRef } from 'react';
 
 interface PlanetCanvasProps {
   className?: string;
+  animateRim?: boolean;
 }
 
 interface Star {
@@ -22,6 +23,7 @@ interface Star {
 // Overscan around the planet sheet so compositor parallax never exposes
 // an unpainted edge (travel is ±28px x / ±10px y).
 const PLANET_PAD = 40;
+const RIM_SWEEP_SECONDS = 2.6;
 
 /**
  * Layered compositor architecture (not a repaint loop):
@@ -29,15 +31,14 @@ const PLANET_PAD = 40;
  * - Planet sheet: body + atmosphere + rim painted EXACTLY ONCE per resize.
  *   Mouse parallax moves it via CSS translate3d — a compositor-only op with
  *   zero repaints, zero gradient rebuilds, zero GPU fill work.
- * - Star sheet: transparent canvas repainting only ≤85 tiny arcs (no fills,
- *   no gradients, no shadows) for twinkle + drift, with per-star parallax
- *   offsets baked in as before.
+ * - Star sheet: transparent canvas for twinkle and drift, or a single
+ *   highlight travelling along the painted rim on the company homepage.
  *
  * Per-frame cost at rest: one transparent clear + ~85 hairline arcs.
  * The planet — previously 6 fullscreen gradient fills per paint — costs
  * nothing after its single paint.
  */
-export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' }) => {
+export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '', animateRim = false }) => {
   const starCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const planetCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -61,11 +62,11 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
     if (!ctx || !planetCtx) return;
 
     let animationFrameId: number;
-    let isVisible = true;
+    let isVisible = !animateRim;
     let isTabVisible = !document.hidden;
+    let rimElapsed = 0;
 
-    // Check prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Coarse pointers (phones/tablets): mobile GPU fill-rate is the bottleneck.
     // Cap at 1 for low-power, and crisp native pixel ratio (up to 2) for desktop / Retina / 4K.
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
@@ -73,9 +74,9 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
     const isLowPower = isCoarsePointer || isSmallViewport;
     const maxDpr = isLowPower ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 
-    // On low-power devices, skip animation loop entirely - paint once and stop.
-    // This avoids continuous main-thread work on mobile.
-    const shouldAnimate = !isLowPower && !prefersReducedMotion;
+    // Keep the small-screen globe static. The desktop rim gets a single pass.
+    const animateStars = !animateRim && !isLowPower;
+    const animateHighlight = animateRim && !isLowPower;
 
     // Mouse parallax tracking with spring physics.
     let mouseX = 0;
@@ -84,13 +85,13 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
     let targetMouseY = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (prefersReducedMotion || isCoarsePointer || !shouldAnimate) return;
+      if (reducedMotion.matches) return;
       const { innerWidth, innerHeight } = window;
       targetMouseX = (e.clientX / innerWidth - 0.5) * 2; // -1 to 1
       targetMouseY = (e.clientY / innerHeight - 0.5) * 2; // -1 to 1
     };
 
-    if (!isCoarsePointer && shouldAnimate) {
+    if (animateStars) {
       window.addEventListener('mousemove', handleMouseMove, { passive: true });
     }
 
@@ -98,6 +99,12 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
     let stars: Star[] = [];
     let width = 0;
     let height = 0;
+    let visibleWidth = 0;
+
+    const getPlanetGeometry = () => {
+      const radius = Math.max(width * 1.05, height * 1.55);
+      return { radius, centerX: width * 0.59, centerY: height * (isLowPower ? 0.85 : 0.75) + radius };
+    };
 
     const initStars = (w: number, h: number) => {
       const budget = isLowPower ? 45 : 85;
@@ -201,10 +208,7 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       P.setTransform(dpr, 0, 0, dpr, PLANET_PAD * dpr, PLANET_PAD * dpr);
       P.globalAlpha = 1;
 
-      const planetRadius = Math.max(width * 1.05, height * 1.55);
-      const centerX = width * 0.52;
-      const horizonY = height * 0.72;
-      const centerY = horizonY + planetRadius;
+      const { radius: planetRadius, centerX, centerY } = getPlanetGeometry();
 
       // Outer Exosphere
       const exosphereRadius = planetRadius * 1.14;
@@ -377,12 +381,53 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       ctx.globalAlpha = 1;
     };
 
+    const paintRimSweep = () => {
+      const progress = rimElapsed / RIM_SWEEP_SECONDS;
+      if (progress >= 1) return;
+
+      const { radius, centerX, centerY } = getPlanetGeometry();
+      const travel = visibleWidth * 0.42;
+      const x = centerX + travel * (progress * 2 - 1);
+      const trail = Math.min(88, visibleWidth * 0.16);
+      const lead = trail * 0.55;
+      const glow = ctx.createLinearGradient(x - trail, 0, x + lead, 0);
+      glow.addColorStop(0, 'rgba(64, 129, 255, 0)');
+      glow.addColorStop(0.42, 'rgba(91, 156, 255, 0.55)');
+      glow.addColorStop(0.65, '#d6ebff');
+      glow.addColorStop(1, 'rgba(87, 147, 255, 0)');
+
+      // Match the planet's arc so the light stays attached to the rim.
+      const startAngle = -Math.PI / 2 + Math.asin((x - trail - centerX) / radius);
+      const endAngle = -Math.PI / 2 + Math.asin((x + lead - centerX) / radius);
+      const opacity = Math.sin(progress * Math.PI);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.strokeStyle = glow;
+      ctx.globalAlpha = opacity * 0.22;
+      ctx.lineWidth = 11;
+      ctx.stroke();
+      ctx.globalAlpha = opacity * 0.8;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.restore();
+    };
+
     let lastFrameTime = -1;
+    let paintedDpr = 0;
 
     const handleResize = () => {
-      width = containerRef.current?.clientWidth || starCanvas.clientWidth || window.innerWidth;
-      height = containerRef.current?.clientHeight || starCanvas.clientHeight || window.innerHeight;
-      if (width <= 0 || height <= 0) return;
+      const nextWidth = containerRef.current?.clientWidth || starCanvas.clientWidth || window.innerWidth;
+      const nextHeight = containerRef.current?.clientHeight || starCanvas.clientHeight || window.innerHeight;
+      if (nextWidth <= 0 || nextHeight <= 0) return;
+      const nextVisibleWidth = Math.min(nextWidth, containerRef.current?.parentElement?.clientWidth || nextWidth);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      if (nextWidth === width && nextHeight === height && nextVisibleWidth === visibleWidth && dpr === paintedDpr) return;
+
+      width = nextWidth;
+      height = nextHeight;
+      visibleWidth = nextVisibleWidth;
+      paintedDpr = dpr;
 
       // Reset spring & frame delta so parallax doesn't snap from a stale position or jump
       mouseX = 0;
@@ -390,8 +435,6 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       targetMouseX = 0;
       targetMouseY = 0;
       lastFrameTime = -1;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       starCanvas.width = Math.floor(width * dpr);
       starCanvas.height = Math.floor(height * dpr);
@@ -405,6 +448,7 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       const textureSize = Math.min(2048, Math.max(800, Math.floor(width)));
       generateSurfaceTexture(textureSize);
       paintPlanet();
+      paintStars(0);
     };
 
     handleResize();
@@ -440,28 +484,36 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
     }
 
     let running = false;
-    const canRun = () => isVisible && isTabVisible && !prefersReducedMotion && shouldAnimate;
+    const canRun = () => isVisible && isTabVisible && !reducedMotion.matches
+      && (animateStars || (animateHighlight && rimElapsed < RIM_SWEEP_SECONDS));
 
     const start = () => {
       if (running || !canRun()) return;
       running = true;
+      lastFrameTime = -1;
       animationFrameId = requestAnimationFrame(render);
     };
 
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(animationFrameId);
+    };
+
+    const rimVisibility = 0.3;
     const observer = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
+        const entry = entries[0];
+        isVisible = animateRim ? entry.intersectionRatio >= rimVisibility : entry.isIntersecting;
         if (isVisible) {
           start();
         } else {
-          running = false;
-          cancelAnimationFrame(animationFrameId);
+          stop();
         }
       },
-      { threshold: 0.05 }
+      { threshold: animateRim ? rimVisibility : 0.05 }
     );
     if (containerRef.current) {
-      observer.observe(containerRef.current);
+      observer.observe((animateRim && containerRef.current.parentElement) || containerRef.current);
     }
 
     const handleVisibilityChange = () => {
@@ -469,21 +521,35 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       if (isTabVisible) {
         start();
       } else {
-        running = false;
-        cancelAnimationFrame(animationFrameId);
+        stop();
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
+    const handleMotionChange = () => {
+      if (reducedMotion.matches) {
+        stop();
+        paintStars(0);
+      } else {
+        start();
+      }
+    };
+    reducedMotion.addEventListener?.('change', handleMotionChange);
+
     const render = (time: number) => {
-      const dt = lastFrameTime < 0 ? 0.016 : Math.min(0.05, Math.max(0, (time - lastFrameTime) / 1000));
+      const elapsed = lastFrameTime < 0 ? 0 : (time - lastFrameTime) / 1000;
+      const dt = Math.min(0.05, elapsed);
       lastFrameTime = time;
 
       const ease = 1 - Math.exp(-dt * 3.2);
       mouseX += (targetMouseX - mouseX) * ease;
       mouseY += (targetMouseY - mouseY) * ease;
 
-      paintStars(dt);
+      paintStars(animateStars ? dt : 0);
+      if (animateHighlight) {
+        rimElapsed += elapsed;
+        paintRimSweep();
+      }
 
       if (canRun()) {
         animationFrameId = requestAnimationFrame(render);
@@ -492,19 +558,15 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       }
     };
 
-    if (shouldAnimate) {
-      start();
-    } else {
-      // Low-power / reduced motion: paint stars once (static) and don't animate
-      paintStars(0.016);
-    }
+    start();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stop();
       if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
-      if (!isCoarsePointer) window.removeEventListener('mousemove', handleMouseMove);
+      if (animateStars) window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', onResizeThrottled);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      reducedMotion.removeEventListener?.('change', handleMotionChange);
       resizeObserver?.disconnect();
       try {
         dprMediaQuery?.removeEventListener?.('change', handleDprChange);
@@ -513,14 +575,14 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       }
       observer.disconnect();
     };
-  }, []);
+  }, [animateRim]);
 
   return (
     <div ref={containerRef} className={`az-planet-layer absolute inset-0 pointer-events-none overflow-hidden ${className}`}>
       {/* Planet sheet: painted once per resize, fixed — never moves */}
       <canvas
         ref={planetCanvasRef}
-        className="absolute block"
+        className="az-planet-sheet absolute block"
         style={{
           width: `calc(100% + ${PLANET_PAD * 2}px)`,
           height: `calc(100% + ${PLANET_PAD * 2}px)`,
@@ -532,7 +594,7 @@ export const PlanetCanvas: React.FC<PlanetCanvasProps> = memo(({ className = '' 
       {/* Star sheet: transparent overlay, live hairline repaints only */}
       <canvas
         ref={starCanvasRef}
-        className="absolute inset-0 block h-full w-full"
+        className="az-star-sheet absolute inset-0 block h-full w-full"
         style={{ width: '100%', height: '100%' }}
         aria-hidden="true"
       />

@@ -42,10 +42,15 @@ test.describe('Auth — unauthenticated gate', () => {
         await expect(page.getByText('Enter a valid email address.')).toBeVisible();
     });
 
-    test('no Google button is rendered when Firebase is not configured', async ({ page }) => {
-        await page.goto('/login');
-        await expect(page.getByRole('button', { name: /google/i })).toHaveCount(0);
-    });
+    for (const path of ['/login', '/signup', '/app']) {
+        test(`Google stays visible and explains missing configuration on ${path}`, async ({ page }) => {
+            await page.goto(path);
+            const google = page.getByRole('button', { name: /google/i });
+            await expect(google).toBeVisible();
+            await expect(google).toBeDisabled();
+            await expect(google).toHaveAccessibleDescription(/Firebase is configured/i);
+        });
+    }
 
     test('valid credentials fail closed with an honest configuration error', async ({ page }) => {
         await page.goto('/login');
@@ -128,14 +133,14 @@ test.describe('Auth — no session on the verification pane', () => {
 });
 
 test.describe('Auth — responsive composition', () => {
-    test('desktop (1440×900): brand panel and editor preview are present', async ({ page }) => {
+    test('desktop (1440×900): brand panel and sign-in options are present', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto('/login');
         await expect(page.locator('aside')).toBeVisible();
         await expect(page.locator('aside').getByText('Build beyond limits.').first()).toBeVisible();
-        await expect(page.getByText('workspace.ts')).toBeVisible();
-        // No fabricated runtime status on the preview.
-        await expect(page.getByText(/Production Environment/i)).toHaveCount(0);
+        await expect(page.getByRole('link', { name: 'Explore Studio' })).toHaveAttribute('href', '/features');
+        await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
     });
 
     test('mobile (390×844): single column, no horizontal scroll, action visible', async ({ page }) => {

@@ -9,7 +9,7 @@
  *    variable. It is never embedded in client-side JavaScript or the Vite
  *    bundle.
  *  - A key file is written to the public root for Bing key-file verification
- *    (https://www.azemax.com/indexnow-key.txt).
+ *    (https://studio.azemax.com/indexnow-key.txt).
  *  - Submitted URLs are deduplicated against a local state file so the same
  *    URL is not submitted more than once.
  *
@@ -19,7 +19,7 @@
  *
  *   # Submit changed URLs after deployment:
  *   INDEXNOW_API_KEY=<your-key> vite-node scripts/indexnow.mjs \
- *     --urls https://www.azemax.com/ https://www.azemax.com/features
+ *     --urls https://studio.azemax.com/ https://studio.azemax.com/features
  *
  * Run the submission step after a successful deployment for any URLs whose
  * content changed. The build itself never submits URLs automatically.
@@ -93,9 +93,9 @@ async function submitUrls(apiKey, urls) {
     }
 
     const body = {
-        host: 'www.azemax.com',
+        host: 'studio.azemax.com',
         key: apiKey,
-        keyLocation: 'https://www.azemax.com/indexnow-key.txt',
+        keyLocation: 'https://studio.azemax.com/indexnow-key.txt',
         urlList: pending,
     };
 
@@ -150,7 +150,7 @@ async function main() {
         return;
     }
 
-    // Normalize URLs to absolute https://www.azemax.com/ form.
+    // Normalize URLs to absolute https://studio.azemax.com/ form.
     const normalized = urls.map((u) => {
         try {
             const url = new URL(u);

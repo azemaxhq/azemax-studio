@@ -52,7 +52,7 @@ export const NotFoundPage: React.FC = () => {
                     <CardLink href="/faq" title="FAQ">
                         Short product answers.
                     </CardLink>
-                    <CardLink href="/contact" title="Contact">
+                    <CardLink href="https://www.azemax.com/contact" title="Contact">
                         Support and privacy requests.
                     </CardLink>
                 </div>

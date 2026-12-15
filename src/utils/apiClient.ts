@@ -36,29 +36,21 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-    // Firebase ID token as a Bearer credential on every request. Empty when no
-    // user is signed in, in which case the server rejects with 401 (fail
-    // closed). Never overrides an explicit caller-provided Authorization.
-    let bearer: Record<string, string> = {};
-    try {
-        bearer = authHeaders();
-    } catch {
-        bearer = {};
-    }
+    const headers = new Headers(options.headers);
+    const currentBearer = authHeaders().Authorization;
+    const usingSessionBearer = Boolean(currentBearer) && !headers.has('Authorization');
+    if (usingSessionBearer) headers.set('Authorization', currentBearer);
+    if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
     const response = await fetch(`${API_BASE}${path}`, {
         credentials: 'include',
         ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...bearer,
-            ...(options.headers || {}),
-        },
+        headers,
     });
 
-    if (response.status === 401) {
-        // Session expired/revoked mid-use: clear the cached credential and
-        // bounce back to the login gate. Guarded so background polling cannot
-        // loop the event.
+    // A request without a session credential, or one from an old session,
+    // cannot invalidate the currently signed-in Firebase identity.
+    if (response.status === 401 && usingSessionBearer &&
+        currentBearer === authHeaders().Authorization && typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('azemax:unauthorized'));
     }
 

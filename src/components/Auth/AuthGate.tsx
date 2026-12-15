@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { LoginPage } from './LoginPage';
 import { VerifyEmailPage } from './VerifyEmailPage';
-import { AuthButton } from './primitives';
+import { AuthRecovery } from './AuthRecovery';
 import { AzemaxLogo } from '../UI/AzemaxLogo';
 import { navigate } from '../../utils/appRouter';
 
@@ -24,11 +24,12 @@ import { navigate } from '../../utils/appRouter';
  * callers (401/403) regardless of what the client renders.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
-    const { user, loading, status, error, refresh } = useAuth();
+    const { user, status } = useAuth();
 
-    if (loading || status === 'initializing') return <GateSpinner />;
+    // Keep the form mounted while submitting so it can show the provider result.
+    if (status === 'initializing') return <GateSpinner />;
 
-    if (status === 'error') return <AuthErrorPanel message={error} onRetry={refresh} />;
+    if (status === 'error') return <AuthRecovery />;
 
     if (status === 'verification-required' || (user && !user.emailVerified)) {
         return <VerifyEmailPage onNavigate={navigate} redirectUrl="/app" />;
@@ -52,32 +53,6 @@ function GateSpinner() {
             <div className="flex items-center gap-2.5">
                 <span className="az-spinner" aria-hidden="true" />
                 <p className="text-[13px] text-[var(--az-text-muted)]">Securing your session…</p>
-            </div>
-        </div>
-    );
-}
-
-/**
- * Fail-closed panel for an irrecoverable client auth initialization error.
- * Offers an explicit retry (re-runs the Firebase check) and a full reload.
- */
-function AuthErrorPanel({ message, onRetry }: { message: string | null; onRetry: () => Promise<void> }) {
-    return (
-        <div className="flex h-full w-full items-center justify-center bg-[var(--az-bg)] px-6">
-            <div className="w-full max-w-[420px] rounded-xl border border-[var(--az-border)] bg-[var(--az-surface)] p-6 text-center">
-                <div className="mb-4 flex items-center justify-center">
-                    <AzemaxLogo size={30} />
-                </div>
-                <h1 className="text-[16px] font-semibold text-[var(--az-text)]">Sign-in is unavailable</h1>
-                <p className="mt-2 text-[13px] leading-relaxed text-[var(--az-text-muted)]">
-                    {message || 'Authentication could not be initialized. The workspace stays locked until this is resolved.'}
-                </p>
-                <div className="mt-6 space-y-3">
-                    <AuthButton onClick={() => void onRetry()}>Retry</AuthButton>
-                    <AuthButton variant="secondary" onClick={() => window.location.reload()}>
-                        Reload page
-                    </AuthButton>
-                </div>
             </div>
         </div>
     );
