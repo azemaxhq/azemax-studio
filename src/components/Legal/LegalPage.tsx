@@ -13,6 +13,7 @@ import {
 } from './legalMeta';
 import { legalDocumentForPath } from './legalContent';
 import { Mail } from 'lucide-react';
+import { BlueprintBackground } from '../Public/BlueprintBackground';
 import { PageContents } from '../Public/PageContents';
 
 /* ------------------------------------------------------------------ *
@@ -224,6 +225,7 @@ export const LegalPage: React.FC<{ path: string }> = ({ path }) => {
 
             <main id="legal-main" tabIndex={-1} className="az-public-width az-public-content az-legal-content">
                 <header className="az-public-page-hero">
+                    <BlueprintBackground tone="static" />
                     <h1 className="az-public-page-title">{doc.title}</h1>
                     <p className="az-public-page-intro">{doc.intro}</p>
 

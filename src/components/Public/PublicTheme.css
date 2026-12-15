@@ -195,52 +195,14 @@
   .az-public-footer-inner { grid-template-columns: 1fr; gap: .75rem; }
 }
 
-/* Orbit strokes sit below the copy and run a single entrance. */
+/* Shared blueprint treatment. The fixed grid sits above the moving light. */
 .az-home-hero {
   position: relative;
   isolation: isolate;
   display: grid;
   justify-items: center;
   overflow: clip;
-  background: #05070b;
-}
-.az-home-orbits {
-  position: absolute;
-  inset: auto 0 0;
-  height: clamp(8rem, 21vw, 18rem);
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
-}
-.az-home-orbits span {
-  position: absolute;
-  left: -12%;
-  bottom: -98%;
-  width: 124%;
-  height: 155%;
-  border: 1px solid #3d6fa9;
-  border-radius: 50%;
-  opacity: .54;
-  transform: rotate(-5deg);
-}
-.az-home-orbits span:nth-child(2) {
-  bottom: -107%;
-  transform: rotate(-2deg);
-  opacity: .38;
-}
-.az-home-orbits span:nth-child(3) {
-  bottom: -118%;
-  transform: rotate(1deg);
-  opacity: .24;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .az-home-orbits {
-    animation: az-orbit-enter 1600ms var(--studio-ease) both;
-  }
-}
-@keyframes az-orbit-enter {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: none; }
+  background: #05070c;
 }
 .az-home-scroll {
   position: relative;
@@ -266,11 +228,6 @@
 @media (hover: hover) and (pointer: fine) {
   .az-home-scroll:hover svg { transform: translateY(3px); }
   .az-home-actions a:hover svg, .az-home-workflow li a:hover svg { transform: translateX(3px); }
-}
-.az-home-planet {
-  bottom: 0;
-  background: radial-gradient(ellipse 72% 34% at 54% 92%, #111e35 0%, transparent 76%);
-  mask-image: linear-gradient(#000 82%, transparent);
 }
 .az-home-hero-inner {
   position: relative;
@@ -392,7 +349,7 @@
 .az-public-content { padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem); min-height: 72svh; }
 .az-public-breadcrumb { color: var(--studio-muted); font-size: .8125rem; margin-bottom: 1.35rem; }
 .az-public-breadcrumb a:hover { color: var(--studio-ink); text-decoration: underline; }
-.az-public-page-hero { border-bottom: 1px solid var(--studio-rule); padding-bottom: clamp(1.5rem, 4vw, 3rem); }
+.az-public-page-hero { position: relative; isolation: isolate; border-bottom: 1px solid var(--studio-rule); padding-bottom: clamp(1.5rem, 4vw, 3rem); }
 .az-public-page-title { max-inline-size: 19ch; }
 .az-public-page-intro { color: var(--studio-body); max-width: 64ch; font-size: 1.0625rem; line-height: 1.65; margin-top: 1rem; }
 .az-public-page-meta { color: var(--studio-muted); font-size: .8125rem; margin-top: .9rem; }

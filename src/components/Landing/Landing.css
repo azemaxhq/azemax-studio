@@ -10,7 +10,6 @@
   --az-void: #000204;
   --az-space: #020307;
   --az-night: #040812;
-  --az-planet: #020409;
   --az-surface: #07101D;
   --az-surface-raised: #0B1728;
   --az-surface-card: #08111F;
@@ -450,12 +449,6 @@ html.az-landing-active #root {
   100% { transform: scaleX(1); opacity: 0.6; }
 }
 
-.az-hero-planet    { animation: az-planet-establish 1.2s ease-out backwards; }
-@keyframes az-planet-establish {
-  0%   { opacity: 0; }
-  100% { opacity: 1; }
-}
-
 .az-hero-eyebrow   { animation: az-hero-fadeUp 0.65s var(--az-ease-out) 0.3s backwards; }
 .az-hero-headline  { animation: az-hero-rise 0.45s var(--az-ease-out) 0s backwards; }
 .az-hero-positioning { animation: az-hero-fadeUp 0.8s var(--az-ease-out) 0.9s backwards; }
@@ -560,14 +553,6 @@ html.az-landing-active #root {
    - will-change applied BEFORE animation, released AFTER reveal.
    - backdrop-filter isolation via contain on glass surfaces.
    ============================================================ */
-
-/* Canvas layers: own strict compositing context */
-.az-planet-layer,
-.az-planet-layer canvas {
-  contain: strict;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-}
 
 /* Thin horizon line: no shadow (1200px blurred shadow forces huge raster) */
 .az-horizon-line {
@@ -682,8 +667,7 @@ html.az-landing-active #root {
 
 /* Coarse pointers / mobile GPUs:
    - Kill shimmer animations (background-position or translateX).
-   - Kill blur() on atmosphere decorations (huge fill-rate cost on mobile GPUs).
-   Matches PlanetCanvas low-power path (halved star count, DPR 1). */
+   - Kill blur() on atmosphere decorations (huge fill-rate cost on mobile GPUs). */
 @media (pointer: coarse), (max-width: 640px) {
   .az-section-separator::after,
   .az-text-shimmer {

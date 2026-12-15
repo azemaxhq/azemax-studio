@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, Info, ShieldAlert } from 'lucide-react';
+import { BlueprintBackground } from './BlueprintBackground';
 
 export function PageHero({
     title,
@@ -12,6 +13,7 @@ export function PageHero({
 }) {
     return (
         <header className="az-public-page-hero">
+            <BlueprintBackground />
             <h1 className="az-public-page-title">{title}</h1>
             <div className="az-public-page-intro">{intro}</div>
             {meta ? <p className="az-public-page-meta">{meta}</p> : null}

@@ -138,12 +138,18 @@ async function main() {
     if (!render) throw new Error(`No prerender component registered for ${page.key}`);
 
     const markup = stripLeadingPreloads(renderToStaticMarkup(render()));
-    const html = buildPage(template, {
+    let html = buildPage(template, {
       head: renderPublicHead(page),
       markup,
       htmlClass: page.key === 'home' ? 'az-landing-active' : 'az-doc-active',
       client: page.key === 'home',
     });
+
+    // Static content pages keep their plain HTML UI. This small helper
+    // pauses only the decorative spotlight when its header leaves view.
+    if (markup.includes('data-blueprint-motion')) {
+      html = html.replace('</head>', '<script defer src="/studio-blueprint.js"></script>\n</head>');
+    }
 
     const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
     await writeDist(file, html);

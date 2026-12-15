@@ -118,12 +118,15 @@ for (const page of PUBLIC_PAGE_LIST) {
     check(/A browser-based\s+<span[^>]*>AI code editor\./.test(html), `${file}: product headline is missing`);
     check(html.includes('href="/app"') && html.includes('Open Studio'), `${file}: Open Studio CTA is missing`);
     check(html.includes('href="/docs#quick-start"'), `${file}: quickstart link is missing`);
-    check(html.includes('class="az-home-orbits"'), `${file}: decorative orbit is missing`);
     check(!html.includes('/img/studio-workspace-preview.webp'), `${file}: workspace screenshot belongs on Features`);
     for (const href of ['/features', '/docs', '/faq']) {
       check(html.includes(`href="${href}"`), `${file}: product overview is missing a link to ${href}`);
     }
   }
+
+  const animatedBlueprint = page.key !== 'privacy' && page.key !== 'terms';
+  check(html.includes('class="az-blueprint"'), `${file}: blueprint background is missing`);
+  check(html.includes('src="/studio-blueprint.js"') === animatedBlueprint, `${file}: incorrect blueprint motion setup`);
 
   if (page.key === 'features') {
     check(html.includes('/img/studio-workspace-preview.webp'), `${file}: workspace preview is missing`);

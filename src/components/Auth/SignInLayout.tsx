@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { BRAND } from '../../core/branding';
+import { BlueprintBackground } from '../Public/BlueprintBackground';
 import { LEGAL_PATHS } from '../Legal/legalMeta';
 import './SignIn.css';
 
@@ -13,8 +14,8 @@ interface SignInLayoutProps {
 export function SignInLayout({ children, headline, subheadline }: SignInLayoutProps) {
     return (
         <div className="az-auth az-sign-in">
+            <BlueprintBackground tone="hero" />
             <aside className="az-sign-in-brand-panel">
-                <div className="az-sign-in-orbit" aria-hidden="true"><span /><span /></div>
                 <div className="az-sign-in-brand-copy">
                     <p>{headline}</p>
                     <p>{subheadline}</p>

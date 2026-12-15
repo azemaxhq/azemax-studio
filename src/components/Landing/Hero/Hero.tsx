@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { PlanetCanvas } from '../Planet/PlanetCanvas';
+import { BlueprintBackground } from '../../Public/BlueprintBackground';
 
 interface HeroProps {
   onEnterWorkspace: () => void;
@@ -8,12 +8,7 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = memo(({ onEnterWorkspace }) => (
   <section aria-labelledby="studio-title" className="az-home-hero">
-    <PlanetCanvas animateRim className="az-home-planet" />
-    <div className="az-home-orbits" aria-hidden="true">
-      <span />
-      <span />
-      <span />
-    </div>
+    <BlueprintBackground tone="hero" />
     <div className="az-public-width az-home-hero-inner">
       <p className="az-home-beta"><span aria-hidden="true" /> Studio is in public beta</p>
       <h1 id="studio-title" className="az-home-title">A browser-based <span>AI code editor.</span></h1>

@@ -17,6 +17,8 @@
     width: 100%;
     height: 100%;
     display: grid;
+    position: relative;
+    isolation: isolate;
     grid-template-columns: minmax(0, .94fr) minmax(0, 1fr);
     background: var(--az-bg);
     color: var(--az-text);
@@ -37,40 +39,12 @@
     overflow: hidden;
     border-right: 1px solid #27364b;
     padding: clamp(2rem, 6vw, 6rem);
-    background: radial-gradient(ellipse at 52% 22%, #101e37, #070b15 64%);
 }
 
-.az-sign-in-orbit {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(#000 48%, transparent 86%);
-}
-
-.az-sign-in-orbit span {
-    position: absolute;
-    display: block;
-    width: 125%;
-    height: auto;
-    aspect-ratio: 1;
-    left: -17%;
-    top: -29%;
-    border-radius: 50%;
-    border: 1px solid #8fb4ff;
-    transform: rotate(-29deg);
-    box-shadow: inset 0 0 30px #4f8cff38, 0 0 24px #4f8cff45;
-    background: radial-gradient(ellipse at 64% 89%, #0f2346, #05070d 55%);
-}
-
-.az-sign-in-orbit span + span {
-    left: -12%;
-    top: -25%;
-    background: transparent;
-    border-color: #426494;
-    box-shadow: none;
-    opacity: .7;
+.az-sign-in > .az-blueprint {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    --az-grid-strength: .88;
 }
 
 .az-sign-in-brand-copy { max-width: 25rem; }
@@ -131,6 +105,7 @@
 @media (max-width: 900px) {
     .az-sign-in { grid-template-columns: minmax(0, 1fr); }
     .az-sign-in-brand-panel { display: none; }
+    .az-sign-in > .az-blueprint { --az-grid-strength: .46; }
 }
 @media (max-width: 480px) {
     .az-sign-in-main { align-items: start; }

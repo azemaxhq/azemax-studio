@@ -137,6 +137,7 @@ test.describe('Auth — responsive composition', () => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto('/login');
         await expect(page.locator('aside')).toBeVisible();
+        await expect(page.locator('.az-sign-in studio-blueprint')).toBeVisible();
         await expect(page.locator('aside').getByText('Build beyond limits.').first()).toBeVisible();
         await expect(page.getByRole('link', { name: 'Explore Studio' })).toHaveAttribute('href', '/features');
         await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
@@ -148,6 +149,7 @@ test.describe('Auth — responsive composition', () => {
         await page.goto('/login');
         await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
         await expect(page.locator('aside')).toBeHidden();
+        await expect(page.locator('.az-sign-in studio-blueprint')).toBeVisible();
 
         const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - window.innerWidth,
