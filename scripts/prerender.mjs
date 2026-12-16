@@ -142,7 +142,7 @@ async function main() {
       head: renderPublicHead(page),
       markup,
       htmlClass: page.key === 'home' ? 'az-landing-active' : 'az-doc-active',
-      client: page.key === 'home',
+      client: false,
     });
 
     // Static content pages keep their plain HTML UI. This small helper

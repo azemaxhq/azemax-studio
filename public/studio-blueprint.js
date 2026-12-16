@@ -1,4 +1,3 @@
-/* Visibility only. CSS draws the grid and runs the spotlight. */
 if ('IntersectionObserver' in window && 'customElements' in window && !customElements.get('studio-blueprint')) {
     customElements.define('studio-blueprint', class extends HTMLElement {
         connectedCallback() {
@@ -7,7 +6,8 @@ if ('IntersectionObserver' in window && 'customElements' in window && !customEle
             const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
             let visible = false;
             const update = () => {
-                this.toggleAttribute('data-blueprint-visible', visible && !document.hidden && !motion.matches);
+                const active = visible && !document.hidden && !motion.matches;
+                this.toggleAttribute('data-blueprint-visible', active);
             };
 
             const observer = new IntersectionObserver(([entry]) => {

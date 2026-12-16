@@ -117,12 +117,8 @@ for (const page of PUBLIC_PAGE_LIST) {
   check(ogWidth === String(SITE.ogImageWidth) && ogHeight === String(SITE.ogImageHeight), `${file}: wrong og:image dimensions`);
   check(ogAlt === (page.ogImageAlt ?? SITE.ogImageAlt), `${file}: wrong og:image alt text`);
   check(rootLength > 2000, `${file}: #root has no prerendered content`);
-  if (page.key === 'home') {
-    check(html.includes('<script type="module"'), `${file}: missing the entry module script`);
-  } else {
-    check(!html.includes('<script type="module"'), `${file}: content page should not ship the application script`);
-    check(!html.includes('rel="modulepreload"'), `${file}: content page should not preload application chunks`);
-  }
+  check(!html.includes('<script type="module"'), `${file}: public page should not ship the application script`);
+  check(!html.includes('rel="modulepreload"'), `${file}: public page should not preload application chunks`);
   check(h1Count === 1, `${file}: expected exactly one <h1>, found ${h1Count}`);
   check(html.includes('<html lang="en" class="az-doc-active">') || (page.key === 'home' && html.includes('<html lang="en" class="az-landing-active">')), `${file}: wrong <html> class`);
 
