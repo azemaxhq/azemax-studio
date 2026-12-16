@@ -108,6 +108,8 @@
 }
 .az-public-nav-link[aria-current="page"] { background: var(--studio-panel-hover); color: var(--studio-ink); }
 .az-public-nav-link:hover { background: var(--studio-panel); color: var(--studio-ink); }
+.az-public-github-icon { width: 44px; justify-content: center; padding-inline: 0; }
+.az-public-github-row { gap: .55rem; }
 
 .az-public-button {
   display: inline-flex;
@@ -133,9 +135,11 @@
 .az-public-menu-trigger { display: none; }
 .az-public-menu { display: none; }
 
-@media (max-width: 767px) {
+@media (max-width: 900px) {
   .az-public-header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
-  .az-public-header .az-public-nav, .az-public-header .az-public-signin { display: none; }
+  .az-public-header .az-public-nav,
+  .az-public-header .az-public-signin,
+  .az-public-header .az-public-github-icon { display: none; }
   .az-public-header-cta { padding-inline: .65rem; font-size: .8125rem; }
   .az-public-header-cta svg { display: none; }
   .az-public-menu-trigger {
@@ -171,6 +175,7 @@
   @supports not selector(:popover-open) {
     .az-public-header .az-public-nav { display: flex; grid-row: 2; }
     .az-public-menu-trigger { display: none; }
+    .az-public-header .az-public-github-icon { display: inline-flex; }
   }
 }
 
