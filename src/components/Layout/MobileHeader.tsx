@@ -97,7 +97,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                 {/* LEFT: Azemax logo only (non-interactive, compact,
                     same 36px box as the action controls for exact
                     vertical centering) */}
-                <div className="flex items-center shrink-0 w-7 h-9 justify-center" title="Azemax">
+                <div className="flex items-center shrink-0 w-7 h-9 justify-center" title="Azemax Studio">
                     <AzemaxLogo size={18} />
                 </div>
 

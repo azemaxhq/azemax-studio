@@ -22,7 +22,7 @@ export interface AuthPageCopy {
 
 export const AUTH_COPY: Record<AuthCopyKey, AuthPageCopy> = {
     login: {
-        brandHeadline: 'Build beyond limits.',
+        brandHeadline: 'Back to your workspace.',
         brandSubheadline: 'Pick up your workspaces, agents, and projects exactly where you left off.',
         title: 'Welcome back',
         description: 'Sign in to pick up where you left off.',
@@ -30,7 +30,7 @@ export const AUTH_COPY: Record<AuthCopyKey, AuthPageCopy> = {
     signup: {
         brandHeadline: 'Your studio, ready.',
         brandSubheadline: 'One account for your workspaces, projects, and AI-powered development.',
-        title: 'Create your Azemax account',
+        title: 'Create your Azemax Studio account',
         description: 'One account for your workspaces, projects, and AI-powered development.',
     },
     verify: {

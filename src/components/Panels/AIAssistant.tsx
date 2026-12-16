@@ -409,7 +409,7 @@ const MessageItem = React.memo(({
 
                             {msg.role === 'ai' && (
                                 <div className="flex items-center gap-2 mb-1.5 select-none">
-                                    <span className="text-[12.5px] font-semibold tracking-tight" style={{ color: 'var(--az-text-secondary)', letterSpacing: '0.02em' }}>Azemax</span>
+                                    <span className="text-[12.5px] font-semibold tracking-tight" style={{ color: 'var(--az-text-secondary)', letterSpacing: '0.02em' }}>Azemax Studio</span>
                                 </div>
                             )}
                             <div className={`markdown-content relative z-10 max-w-[640px] ${msg.role === 'ai' ? 'text-[14px] leading-[1.68] text-[var(--az-text)] tracking-[-0.01em]' : 'text-[13px] leading-[1.5] font-[450] tracking-tight'}`}>
@@ -1673,7 +1673,6 @@ export const AIAssistant: React.FC<{ isVisible?: boolean; onClose?: () => void }
                     },
                 });
 
-                if (import.meta.env.DEV) console.log('[AgentController] result:', result);
                 const proposed = (result as { proposedChanges?: import('../../core/editor/previewWorkspace').ProposedChange[] }).proposedChanges;
                 if (proposed && proposed.length > 0) {
                     setPendingProposal({ changes: proposed, at: Date.now() });
@@ -2367,10 +2366,10 @@ Efficient: Get to the point in 2-3 short paragraphs or bullets. No preamble. Cod
                             <div className="mb-3 opacity-[0.88]">
                                 <AzemaxLogo size={22} />
                             </div>
-                            <div className="text-[10px] font-semibold tracking-[0.10em] uppercase" style={{ color: 'var(--az-text-secondary)' }}>Azemax</div>
+                            <div className="text-[10px] font-semibold tracking-[0.10em] uppercase" style={{ color: 'var(--az-text-secondary)' }}>Azemax Studio</div>
                             <h3 className="text-[14px] font-semibold tracking-tight leading-tight mt-1" style={{ color: 'var(--az-text)' }}>What are you building?</h3>
                             <p className="text-[12px] leading-[1.5] mt-1.5 max-w-[280px] tracking-tight" style={{ color: 'var(--az-text-secondary)' }}>
-                                Ask about your code, files, or let Azemax make changes directly.
+                                Ask about your code, files, or let Azemax Studio make changes directly.
                             </p>
                             <div className="grid grid-cols-2 gap-1.5 mt-5 w-full">
                                 {QUICK_ACTIONS.map((action) => (
@@ -2429,7 +2428,7 @@ Efficient: Get to the point in 2-3 short paragraphs or bullets. No preamble. Cod
                             {streamingText && (
                                 <div className="ai-response-container w-full" style={{ contain: 'layout paint' }}>
                                     <div className="flex flex-col">
-                                        <div className="text-[13px] font-medium mb-2" style={{ color: 'var(--az-text-faint)', letterSpacing: '0.02em' }}>Azemax</div>
+                                        <div className="text-[13px] font-medium mb-2" style={{ color: 'var(--az-text-faint)', letterSpacing: '0.02em' }}>Azemax Studio</div>
                                         <SmoothStreamingBubble
                                             text={streamingText}
                                             isStreaming={aiLoading.status === 'streaming' || aiLoading.status === 'generating'}

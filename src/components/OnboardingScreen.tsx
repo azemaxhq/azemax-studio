@@ -87,7 +87,7 @@ const WEB_STARTER: Array<{ name: string; content: string }> = [
 </head>
 <body>
   <main>
-    <h1>Hello from Azemax</h1>
+    <h1>Hello from Azemax Studio</h1>
     <p>Edit <code>index.html</code>, <code>styles.css</code> and <code>script.js</code> to make it yours.</p>
     <button id="cta" type="button">Click me</button>
   </main>

@@ -1,11 +1,14 @@
 /* The section owns the grid position. Only the light layer moves. */
 .az-blueprint {
   --az-grid-cell: 48px;
-  --az-grid-line: #80addb28;
+  --az-grid-blue: #4f8cff;
+  --az-grid-ink: color-mix(in srgb, var(--az-grid-blue) 72%, #c9e1ff);
+  --az-grid-line: color-mix(in srgb, var(--az-grid-ink) 27%, transparent);
   --az-grid-focus: 74% 74%;
   --az-grid-falloff: 47% 61%;
-  --az-grid-texture: 51% 59% at var(--az-grid-focus);
-  --az-grid-glow: #20549738;
+  --az-grid-field: 67% 81% at 58% 55%;
+  --az-grid-glow: color-mix(in srgb, var(--az-grid-blue) 18%, transparent);
+  --az-grid-glint: color-mix(in srgb, var(--az-grid-blue) 9%, transparent);
   --az-grid-strength: .64;
   position: absolute;
   display: block;
@@ -16,14 +19,16 @@
   contain: paint;
   background: #060a11;
   opacity: var(--az-grid-strength);
-  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 70%, transparent);
+  mask-image: radial-gradient(ellipse var(--az-grid-field),
+    #000 37%, #000c 57%, #0006 76%, #0001 92%, transparent 100%);
 }
 .az-blueprint[data-tone="hero"] {
   --az-grid-focus: 50% 69%;
   --az-grid-falloff: 54% 42%;
-  --az-grid-line: #84afe041;
-  --az-grid-texture: 73% 52% at 50% 65%;
-  --az-grid-glow: #2668b651;
+  --az-grid-line: color-mix(in srgb, var(--az-grid-ink) 42%, transparent);
+  --az-grid-field: 67% 57% at 50% 53%;
+  --az-grid-glow: color-mix(in srgb, var(--az-grid-blue) 31%, transparent);
+  --az-grid-glint: color-mix(in srgb, var(--az-grid-blue) 19%, transparent);
   --az-grid-strength: 1;
 }
 .az-blueprint[data-tone="static"] {
@@ -35,8 +40,12 @@
 }
 .az-blueprint-light {
   inset: -10%;
-  background: radial-gradient(ellipse var(--az-grid-falloff) at var(--az-grid-focus),
-    var(--az-grid-glow), transparent 85%);
+  background:
+    radial-gradient(ellipse 24% 15% at var(--az-grid-focus),
+      var(--az-grid-glint), transparent 100%),
+    radial-gradient(ellipse var(--az-grid-falloff) at var(--az-grid-focus),
+      var(--az-grid-glow), color-mix(in srgb, var(--az-grid-glow) 64%, transparent) 38%,
+      color-mix(in srgb, var(--az-grid-glow) 22%, transparent) 64%, transparent 91%);
   opacity: .72;
 }
 .az-blueprint-grid {
@@ -45,14 +54,15 @@
     linear-gradient(90deg, var(--az-grid-line) 1px, transparent 1px);
   background-size: var(--az-grid-cell) var(--az-grid-cell);
   background-position: center;
-  mask-image: radial-gradient(ellipse var(--az-grid-texture),
-    #000 24%, #000b 53%, #0005 73%, #0001 90%, transparent 100%);
+  /* Hold the pattern through the action area, then ease it into the canvas. */
+  mask-image: linear-gradient(to bottom,
+    transparent 9%, #0001 14%, #0003 22%, #0007 32%, #000c 45%, #000 56% 73%, #0007 86%, transparent);
 }
 @media (max-width: 600px) {
   .az-blueprint { --az-grid-cell: 40px; }
   .az-blueprint[data-tone="hero"] {
     --az-grid-focus: 50% 64%;
-    --az-grid-texture: 77% 49% at 50% 62%;
+    --az-grid-field: 71% 58% at 50% 51%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

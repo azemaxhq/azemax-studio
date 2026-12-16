@@ -50,7 +50,6 @@ This document consolidates and updates all major documentation for the Azemax pr
   - `index.cjs` – Express + WebSocket, local execution + Wandbox, AI chat endpoint.
   - `find-compilers.cjs`, `print-cmd.cjs`, `test_langs.py`, `test_ws_conn.js` – auxiliary tools/tests.
 - **`docs/`** – project documentation (architecture, components, services, contexts, server, and this file).
-- **`test_cpp/`** – sample C++ program for execution testing.
 - **Configs** – `package.json`, `vite.config.ts`, `tsconfig*.json`, `eslint.config.js`, `tailwind.config.js`, `postcss.config.js`, `index.html`.
 
 ---

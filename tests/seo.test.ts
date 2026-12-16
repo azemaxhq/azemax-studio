@@ -13,6 +13,7 @@ import {
     PUBLIC_PAGES,
     PUBLIC_PAGE_LIST,
     PRIVATE_PAGES,
+    NOT_FOUND_PAGE,
     SITE,
     absoluteUrl,
     getPrivatePage,
@@ -96,6 +97,9 @@ const escapeHtml = (value: string): string =>
 
     check('sitemap includes every indexable public page', sitemapPages().length === PUBLIC_PAGE_LIST.filter((p) => p.indexable).length);
     check('private routes are absent from the sitemap', sitemapPages().every((p) => !p.path.startsWith('/app') && p.path !== '/login'));
+    check('Studio uses its product name', SITE.name === 'Azemax Studio');
+    check('Studio uses its production origin', SITE.origin === 'https://studio.azemax.com');
+    check('Studio has six indexable pages', sitemapPages().map((page) => page.path).join(',') === '/,/features,/docs,/faq,/privacy,/terms');
     check('canonical root has no duplicate slash', absoluteUrl('/') === SITE.url);
     check('canonical detail page is absolute', absoluteUrl('/docs') === `${SITE.origin}/docs`);
     check('canonical ignores trailing slash', absoluteUrl('/docs/') === `${SITE.origin}/docs`);
@@ -124,6 +128,8 @@ const escapeHtml = (value: string): string =>
         const software = data['@graph'].find((node) => node['@type'] === 'SoftwareApplication') as Record<string, unknown> | undefined;
         check(`${page.key}: software graph matches page purpose`, Boolean(software) === (page.key !== 'privacy' && page.key !== 'terms'));
         if (software) {
+            check(`${page.key}: software uses the Studio identity`, software.name === SITE.name &&
+                software['@id'] === `${SITE.url}#software` && software.alternateName === undefined);
             check(`${page.key}: no pricing offer`, software.offers === undefined);
             check(`${page.key}: no aggregate rating`, software.aggregateRating === undefined);
             check(`${page.key}: feature list is present`, Array.isArray(software.featureList) && software.featureList.length > 0);
@@ -161,6 +167,7 @@ const escapeHtml = (value: string): string =>
     check('private head has no canonical', !privateHead.includes('rel="canonical"'));
 
     const notFound = renderNotFoundHead();
+    check('404 head uses the shared Studio title', notFound.includes(`<title>${NOT_FOUND_PAGE.title}</title>`));
     check('404 head is noindex', notFound.includes('noindex, nofollow'));
     check('404 head has no canonical', !notFound.includes('rel="canonical"'));
 }

@@ -1,6 +1,6 @@
 # Authentication
 
-Azemax uses **Firebase Authentication as its only identity provider**
+Azemax Studio uses **Firebase Authentication as its only identity provider**
 (Email/Password + Google). The application never stores or verifies passwords,
 never mints its own session tokens, and has no guest, anonymous, or
 auth-bypass mode. The Firebase Web SDK authenticates the browser; the server
@@ -244,7 +244,7 @@ then redeploy.
 
 1. **Authentication → Sign-in method**: enable **Email/Password** and **Google**.
 2. **Authentication → Settings → Authorized domains**: add `localhost` and every
-   production domain (for example `azemax-frontend.vercel.app`). Email actions
+   production domain (`studio.azemax.com`). Email actions
    use `<origin>/login` as the continue URL, so the deployment origin must be
    authorized or Firebase rejects the send.
 3. **Email templates** (optional): brand the verification and reset emails.

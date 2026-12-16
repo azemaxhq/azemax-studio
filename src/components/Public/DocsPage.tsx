@@ -150,7 +150,7 @@ export const DocsPage: React.FC = () => {
                         </p>
                         <Callout tone="warn" title="Review every change">
                             Model output can be wrong, insecure, or incomplete. Read the modified files, run
-                            the code, and keep your own tests and backups. Azemax does not automatically commit
+                            the code, and keep your own tests and backups. Azemax Studio does not automatically commit
                             to Git, and not every file operation has a guaranteed undo.
                         </Callout>
 
@@ -172,7 +172,7 @@ export const DocsPage: React.FC = () => {
 
                     <ArticleSection id="providers" title="Provider configuration">
                         <p>
-                            Azemax has two AI modes. <strong className="text-[var(--az-text)]">Azemax Default</strong>{' '}
+                            Azemax Studio has two AI modes. <strong className="text-[var(--az-text)]">Azemax Default</strong>{' '}
                             routes requests through the Azemax backend and uses the service’s model selection.
                             <strong className="text-[var(--az-text)]"> Bring Your Own Key</strong> sends requests
                             from your browser directly to a provider you configure.
@@ -189,7 +189,7 @@ export const DocsPage: React.FC = () => {
                         <ol className="list-decimal space-y-2 pl-5">
                             <li>Open <strong className="text-[var(--az-text)]">Settings → AI Providers</strong>.</li>
                             <li>Select a provider, then paste an API key created in that provider’s console.</li>
-                            <li>Choose a model from the starter list, or let Azemax fetch the provider’s catalog when the provider supports model discovery.</li>
+                            <li>Choose a model from the starter list, or let Azemax Studio fetch the provider’s catalog when the provider supports model discovery.</li>
                             <li>Save the configuration, then send a short test message from the assistant.</li>
                         </ol>
                         <DataTable
@@ -203,7 +203,7 @@ export const DocsPage: React.FC = () => {
                         />
                         <p>
                             The exact model catalog is controlled by the provider and can change without an
-                            Azemax release. If a model you expect is missing, enter its identifier manually or
+                            Azemax Studio release. If a model you expect is missing, enter its identifier manually or
                             refresh the catalog.
                         </p>
 
@@ -227,7 +227,7 @@ export const DocsPage: React.FC = () => {
                         <p>
                             By default, a key is held only in memory for the current tab and is lost when the tab
                             closes. If you enable <strong className="text-[var(--az-text)]">Remember on this device</strong>,
-                            Azemax encrypts the key with AES-GCM using a key derived from a passphrase you choose.
+                            Azemax Studio encrypts the key with AES-GCM using a key derived from a passphrase you choose.
                             Only the ciphertext is written to IndexedDB; the passphrase and derived key are not
                             stored.
                         </p>
@@ -304,7 +304,7 @@ export const DocsPage: React.FC = () => {
                         </p>
                         <p>
                             There is no public project-sharing link and no multiplayer editing in the beta.
-                            Export or copy files you need to keep outside the workspace, and do not treat Azemax
+                            Export or copy files you need to keep outside the workspace, and do not treat Azemax Studio
                             as your only backup.
                         </p>
                     </ArticleSection>

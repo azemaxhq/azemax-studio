@@ -138,7 +138,7 @@ test.describe('Auth — responsive composition', () => {
         await page.goto('/login');
         await expect(page.locator('aside')).toBeVisible();
         await expect(page.locator('.az-sign-in studio-blueprint')).toBeVisible();
-        await expect(page.locator('aside').getByText('Build beyond limits.').first()).toBeVisible();
+        await expect(page.locator('aside').getByText('Back to your workspace.', { exact: true })).toBeVisible();
         await expect(page.getByRole('link', { name: 'Explore Studio' })).toHaveAttribute('href', '/features');
         await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
@@ -162,7 +162,7 @@ test.describe('Auth — responsive composition', () => {
     test('tablet (768×1024): form stays on one column without horizontal scroll', async ({ page }) => {
         await page.setViewportSize({ width: 768, height: 1024 });
         await page.goto('/signup');
-        await expect(page.getByRole('heading', { name: 'Create your Azemax account' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Create your Azemax Studio account' })).toBeVisible();
         const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - window.innerWidth,
         );

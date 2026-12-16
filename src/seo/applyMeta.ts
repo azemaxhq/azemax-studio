@@ -17,6 +17,7 @@ import {
     absoluteUrl,
     getPrivatePage,
     getPublicPage,
+    NOT_FOUND_PAGE,
     SITE,
     SITE_THEMES,
     type PrivatePage,
@@ -164,6 +165,7 @@ function applyPrivate(page: PrivatePage): void {
     upsertMeta('name', 'robots', 'noindex, nofollow, noarchive');
     upsertCanonical(null);
     removeMeta('property', 'article:modified_time');
+    removeMeta('property', 'article:published_time');
     applyOpenGraph({
         title: page.title,
         description: page.description,
@@ -174,14 +176,14 @@ function applyPrivate(page: PrivatePage): void {
 }
 
 function applyNotFound(): void {
-    const title = 'Page not found — Azemax';
-    const description = 'The requested page could not be found on the Azemax website.';
+    const { title, description } = NOT_FOUND_PAGE;
     document.title = title;
     applyTheme('light');
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', 'noindex, nofollow, noarchive');
     upsertCanonical(null);
     removeMeta('property', 'article:modified_time');
+    removeMeta('property', 'article:published_time');
     applyOpenGraph({
         title,
         description,

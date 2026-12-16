@@ -8,20 +8,14 @@
  * Run with: npm run check:seo   (after npm run build)
  */
 import { readFile, stat } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { PUBLIC_PAGE_LIST, PRIVATE_PAGES, SITE } from '../src/seo/site.ts';
+import { PUBLIC_PAGE_LIST, PRIVATE_PAGES, SITE, absoluteUrl } from '../src/seo/site.ts';
 
 const DIST = new URL('../dist/', import.meta.url);
 const errors = [];
-const warnings = [];
 let checks = 0;
 
 function fail(message) {
   errors.push(message);
-}
-
-function warn(message) {
-  warnings.push(message);
 }
 
 function check(condition, message) {
@@ -70,6 +64,7 @@ function pngSize(buffer) {
 
 const titles = new Map();
 const canonicals = new Map();
+const descriptions = new Set();
 
 for (const page of PUBLIC_PAGE_LIST) {
   const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
@@ -94,8 +89,26 @@ for (const page of PUBLIC_PAGE_LIST) {
   check(title === page.title, `${file}: title does not match the route registry`);
   check(description.length > 50, `${file}: missing or short meta description`);
   check(description === page.description, `${file}: description does not match the route registry`);
-  check(canonical === (page.path === '/' ? SITE.url : `${SITE.origin}${page.path}`), `${file}: wrong canonical (${canonical})`);
-  check(robots?.includes('index') && robots?.includes('follow'), `${file}: public page is not index,follow`);
+  check(!descriptions.has(description), `${file}: duplicate description`);
+  descriptions.add(description);
+  for (const name of ['description', 'theme-color', 'color-scheme', 'robots']) {
+    const tags = html.match(new RegExp(`<meta name="${name}" content=`, 'g')) ?? [];
+    check(tags.length === 1, `${file}: expected one ${name} meta tag`);
+  }
+  check((html.match(/<link rel="canonical"/g) ?? []).length === 1, `${file}: expected one canonical`);
+  check(canonical === absoluteUrl(page.path), `${file}: wrong canonical (${canonical})`);
+  check(robots?.startsWith('index, follow'), `${file}: public page is not index,follow`);
+  check(match(html, /<meta property="og:url" content="([^"]*)"/) === canonical, `${file}: og:url differs from canonical`);
+  check(match(html, /<meta property="og:site_name" content="([^"]*)"/) === SITE.name, `${file}: wrong Open Graph site name`);
+  for (const [attribute, prefix] of [['property', 'og'], ['name', 'twitter']]) {
+    for (const [key, expected] of [['title', title], ['description', description], ['image', ogImage]]) {
+      const tag = new RegExp(`<meta ${attribute}="${prefix}:${key}" content="([^"]*)"`);
+      check(decodeEntities(match(html, tag) ?? '') === expected, `${file}: wrong ${prefix}:${key}`);
+    }
+  }
+  check(match(html, /<meta name="twitter:card" content="([^"]*)"/) === 'summary_large_image', `${file}: wrong X card type`);
+  const socialImage = URL.parse(ogImage ?? '');
+  check(socialImage?.origin === SITE.origin && await exists(socialImage.pathname.slice(1)), `${file}: missing Studio preview image`);
   check(ogImage === `${SITE.origin}${page.ogImage ?? SITE.ogImagePath}`, `${file}: wrong og:image (${ogImage})`);
   check(
     ogImageType === (/\.jpe?g$/i.test(page.ogImage ?? SITE.ogImagePath) ? 'image/jpeg' : 'image/png'),
@@ -166,6 +179,8 @@ for (const page of PUBLIC_PAGE_LIST) {
         Object.keys(publisher).length === 4, `${file}: expected only the Azemax publisher reference`);
       const software = data['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
       if (software) {
+        check(software.name === SITE.name && software['@id'] === `${SITE.url}#software` &&
+          !software.alternateName, `${file}: SoftwareApplication identity is wrong`);
         check(!software.offers, `${file}: SoftwareApplication must not claim an offer`);
         check(!software.aggregateRating, `${file}: SoftwareApplication must not claim a rating`);
         check(software?.publisher?.['@id'] === SITE.publisherId, `${file}: SoftwareApplication publisher is wrong`);
@@ -209,9 +224,14 @@ for (const page of PRIVATE_PAGES) {
   check(await exists('sitemap.xml'), 'missing sitemap.xml');
   const sitemap = await readDist('sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const expected = PUBLIC_PAGE_LIST.filter((page) => page.indexable).map((page) =>
-    page.path === '/' ? SITE.url : `${SITE.origin}${page.path}`,
-  );
+  const expected = PUBLIC_PAGE_LIST.filter((page) => page.indexable).map((page) => absoluteUrl(page.path));
+  const sourceSitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  check(sitemap === sourceSitemap, 'public sitemap differs from the generated sitemap');
+  const { redirects } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  for (const { source, destination } of redirects) {
+    if (new URL(destination, SITE.origin).origin !== new URL(SITE.companyUrl).origin) continue;
+    check(!locs.includes(absoluteUrl(source)), `sitemap includes retired corporate URL ${source}`);
+  }
   check(locs.length === expected.length, `sitemap has ${locs.length} URLs, expected ${expected.length}`);
   for (const url of expected) check(locs.includes(url), `sitemap is missing ${url}`);
   for (const url of locs) check(expected.includes(url), `sitemap includes unexpected ${url}`);
@@ -222,7 +242,9 @@ for (const page of PRIVATE_PAGES) {
 
 // Social image and icons.
 {
-  const og = await readFile(new URL('img/azemax-studio-og.png', DIST));
+  const manifest = JSON.parse(await readDist('manifest.webmanifest'));
+  check(manifest.name === SITE.name && manifest.short_name === SITE.name, 'manifest names must match Studio branding');
+  const og = await readFile(new URL(SITE.ogImagePath.slice(1), DIST));
   const size = pngSize(og);
   check(size?.width === 1200 && size?.height === 630, `og image is ${size?.width}x${size?.height}, expected 1200x630`);
   for (const preview of ['img/studio-workspace-preview.webp', 'img/studio-editor-preview.webp']) {
@@ -250,12 +272,10 @@ for (const page of PRIVATE_PAGES) {
 {
   const robots = await readDist('robots.txt');
   check(robots.includes(`Sitemap: ${SITE.origin}/sitemap.xml`), 'robots.txt has the wrong sitemap URL');
-  for (const path of ['/app', '/login', '/api/']) {
+  for (const path of [...PRIVATE_PAGES.map((page) => page.path), '/api/']) {
     check(robots.includes(`Disallow: ${path}`), `robots.txt does not disallow ${path}`);
   }
 }
-
-for (const message of warnings) console.warn(`  warning: ${message}`);
 
 if (errors.length) {
   console.error(`\nSEO check failed (${errors.length} problems, ${checks} assertions):`);

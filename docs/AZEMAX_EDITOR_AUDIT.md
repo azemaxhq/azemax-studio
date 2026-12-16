@@ -267,7 +267,7 @@ See B above — single editor, single model, two writers guarded. `findNodeById`
 
 ## Environment
 
-- Target: `/Users/tharunsmac/Documents/Projects/Ai Code Editor` (branch ahead 16 commits, planet preview `src/components/Planet/` present)
+- Target: Azemax Studio checkout (historical planetary preview).
 - Node v24.2.0, Vite 7.3.1, React 19.2.0, `@monaco-editor/react 4.7.0`, `vitest 5.0.0`
 - Pre-existing dev servers on 5173/5176 (`node --watch server/index.cjs` + `vite`) left running per git safety; validation used isolated ports 3001/5177 via `nohup node server/index.cjs` + `npx vite --port 5177`
 - `git status` dirty: `dist/index.html`, `index.html`, `src/App.tsx` (planet preview), `src/components/Editor/CodeEditor.tsx` (Phase 1/1.5 fixes), `tests/editorSave.test.ts` (new) — no destructive git commands used

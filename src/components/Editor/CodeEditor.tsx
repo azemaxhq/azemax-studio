@@ -107,7 +107,7 @@ const AITopbarToggle: React.FC<{ isOpen?: boolean; onToggle?: () => void }> = ({
                     setShowTip(true);
                 }}
                 onBlur={onLeave}
-                aria-label={isWorking ? 'Azemax AI — working' : 'Azemax AI'}
+                aria-label={isWorking ? 'Azemax Studio AI — working' : 'Azemax Studio AI'}
                 aria-pressed={!!isOpen}
                 aria-busy={isWorking ? true : undefined}
                 data-active={isOpen ? 'true' : 'false'}
@@ -125,7 +125,7 @@ const AITopbarToggle: React.FC<{ isOpen?: boolean; onToggle?: () => void }> = ({
             {showTip && rect && ReactDOM.createPortal(
                 <div className="az-ai-tooltip" style={{ left: rect.left + rect.width / 2, top: rect.bottom + 8 }} role="tooltip">
                     <div className="az-ai-tooltip-inner">
-                        <span>{isWorking ? 'Azemax AI — working…' : 'Azemax AI'}</span>
+                        <span>{isWorking ? 'Azemax Studio AI — working…' : 'Azemax Studio AI'}</span>
                         <kbd>{shortcut}</kbd>
                     </div>
                 </div>,
@@ -963,7 +963,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({ isAiOpen, onToggleAi, is
             options: {
                 isWholeLine: false,
                 inlineClassName: 'ai-comment-error',
-                hoverMessage: { value: `Azemax /// failed — ${message}` },
+                hoverMessage: { value: `Azemax Studio /// failed — ${message}` },
                 stickiness: 1,
             },
         }]);

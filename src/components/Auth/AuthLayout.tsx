@@ -82,11 +82,11 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
                     <a
                         href="/"
                         className="az-ring flex items-center gap-2.5 rounded-lg p-1"
-                        aria-label={`${BRAND.name} Studio home`}
+                        aria-label={`${BRAND.name} home`}
                     >
                         <AzemaxLogo size={26} />
                         <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--az-text)]">
-                            {BRAND.name} Studio
+                            {BRAND.name}
                         </span>
                         <span className="rounded-full border border-[var(--az-border)] bg-[var(--az-surface-2)] px-2 py-[3px] text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--az-text-muted)]">
                             Beta
@@ -114,9 +114,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
                 {/* Footer */}
                 <div className="relative z-10 flex items-center justify-between text-[11.5px] text-[var(--az-text-faint)]">
                     <span className="font-medium tracking-[0.02em] text-[var(--az-text-muted)]">
-                        Build beyond limits.
+                        {BRAND.tagline}
                     </span>
-                    <span>© {new Date().getFullYear()} {BRAND.name} Studio</span>
+                    <span>© {new Date().getFullYear()} {BRAND.name}</span>
                 </div>
             </aside>
 
@@ -127,11 +127,11 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
                     <a
                         href="/"
                         className="az-ring flex items-center gap-2 rounded-lg p-1"
-                        aria-label={`${BRAND.name} Studio home`}
+                        aria-label={`${BRAND.name} home`}
                     >
                         <AzemaxLogo size={24} />
                         <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--az-text)]">
-                            {BRAND.name} Studio
+                            {BRAND.name}
                         </span>
                     </a>
                 </header>
@@ -167,7 +167,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
                                 Privacy
                             </a>
                         </nav>
-                        <span className="lg:hidden">© {new Date().getFullYear()} {BRAND.name} Studio</span>
+                        <span className="lg:hidden">© {new Date().getFullYear()} {BRAND.name}</span>
                     </div>
                 </footer>
             </div>

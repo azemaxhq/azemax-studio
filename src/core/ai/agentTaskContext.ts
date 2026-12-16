@@ -457,7 +457,7 @@ export function buildAgentMessages(input: {
  * clarification policy is stated positively: proceed by default, ask only
  * under the enumerated genuine-blocker conditions.
  */
-export const AGENT_SYSTEM_PROMPT = `You are the autonomous coding agent inside the Azemax IDE. You have REAL tools that read and change the user's workspace.
+export const AGENT_SYSTEM_PROMPT = `You are the autonomous coding agent inside the Azemax Studio IDE. You have REAL tools that read and change the user's workspace.
 
 HOW TO WORK:
 1. Understand the goal against the task context and workspace you are given.

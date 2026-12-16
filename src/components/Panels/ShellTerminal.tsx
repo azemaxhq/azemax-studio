@@ -324,9 +324,9 @@ export const ShellTerminal: React.FC<ShellTerminalProps> = ({ terminalId, visibl
         try {
             const sh = getDefaultShell();
             const label = getShellLabel(sh);
-            term.writeln(`\x1b[1;38;2;100;149;255m◆ Azemax Terminal\x1b[0m  \x1b[38;2;110;135;165m${label}\x1b[0m`);
+            term.writeln(`\x1b[1;38;2;100;149;255m◆ Azemax Studio Terminal\x1b[0m  \x1b[38;2;110;135;165m${label}\x1b[0m`);
         } catch {
-            term.writeln('\x1b[1;38;2;100;149;255m◆ Azemax Terminal\x1b[0m');
+            term.writeln('\x1b[1;38;2;100;149;255m◆ Azemax Studio Terminal\x1b[0m');
         }
         term.writeln('\x1b[38;2;105;130;165mtype \x1b[0;38;2;100;155;255mhelp\x1b[38;2;105;130;165m for available commands\x1b[0m');
         writePrompt();

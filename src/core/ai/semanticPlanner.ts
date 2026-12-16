@@ -373,9 +373,7 @@ export async function generateSemanticPlan(
             temperature: 0.1,
             maxTokens: 1200,
         });
-        const plan = parseSemanticPlan(raw);
-        if (import.meta.env.DEV) console.log('[SemanticPlanner] raw:', raw.slice(0, 800), 'parsed:', plan);
-        return plan;
+        return parseSemanticPlan(raw);
     } catch (e) {
         if (import.meta.env.DEV) console.warn('[SemanticPlanner] generate failed', e);
         return null;

@@ -135,14 +135,6 @@ export function setActiveEditor(
     activeEditor = editor;
     activeMonaco = monaco;
     activeFileMeta = fileMeta;
-    if (import.meta.env.DEV) {
-        console.log('[EditorStore] setActiveEditor', {
-            fileName: fileMeta?.name ?? null,
-            filePath: fileMeta?.path ?? fileMeta?.name ?? null,
-            hasEditor: !!editor,
-            hasModel: !!editor?.getModel(),
-        });
-    }
     emitChange();
 }
 

@@ -8,16 +8,17 @@
  * anywhere else.
  */
 
+import { BRAND } from '../core/branding';
+
 export const SITE_THEMES = {
     light: { color: '#fdfdfd', scheme: 'light' },
     dark: { color: '#080F1C', scheme: 'dark' },
 } as const;
 
 export const SITE = {
-    origin: 'https://studio.azemax.com',
-    url: 'https://studio.azemax.com/',
-    name: 'Azemax Studio',
-    shortName: 'Azemax',
+    origin: BRAND.website,
+    url: `${BRAND.website}/`,
+    name: BRAND.name,
     /** Organization name used for the company entity (the product is Azemax Studio). */
     companyName: 'Azemax',
     companyUrl: 'https://www.azemax.com/',
@@ -29,7 +30,7 @@ export const SITE = {
     ogImagePath: '/img/azemax-studio-og.png',
     ogImageWidth: 1200,
     ogImageHeight: 630,
-    ogImageAlt: 'Azemax Studio — AI code editor and agentic development workspace',
+    ogImageAlt: 'Azemax Studio browser-based AI code editor and workspace preview',
 } as const;
 
 export type PublicPageKey =
@@ -70,9 +71,9 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
     home: {
         key: 'home',
         path: '/',
-        title: 'Azemax Studio — Browser-Based AI Code Editor',
+        title: 'Azemax Studio | Browser-Based AI Code Editor',
         description:
-            'Edit project files, work with an AI assistant, and run supported code in Azemax Studio, a browser-based code editor in public beta.',
+            'Edit project files in your browser, ask AI about your code, and run supported files in Azemax Studio’s public beta.',
         label: 'Home',
         lastmod: '2026-12-15',
         indexable: true,
@@ -83,7 +84,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/features',
         title: 'Features — Azemax Studio',
         description:
-            'Explore the Monaco editor, multi-file AI assistance, hosted code execution, and provider options in Azemax Studio.',
+            'Explore Monaco editing, multi-file changes with the AI assistant, hosted runs through Wandbox, and bring-your-own-key provider options.',
         label: 'Features',
         lastmod: '2026-12-15',
         indexable: true,
@@ -94,7 +95,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/docs',
         title: 'Documentation and Quickstart — Azemax Studio',
         description:
-            'Start a project, edit and run your first file, configure an AI provider, and troubleshoot common issues in Azemax Studio.',
+            'Follow the Azemax Studio quickstart to create a project and run your first file, then learn to configure AI providers and troubleshoot runs.',
         label: 'Documentation',
         lastmod: '2026-12-15',
         indexable: true,
@@ -105,7 +106,7 @@ export const PUBLIC_PAGES: Record<PublicPageKey, PublicPage> = {
         path: '/faq',
         title: 'FAQ — Azemax Studio',
         description:
-            'Answers about Azemax Studio accounts, browser access, model providers, API keys, code execution, and data handling in public beta.',
+            'Find answers about Studio’s desktop browser support, beta access, API keys, live AI edits, and where your projects and prompts go.',
         label: 'FAQ',
         lastmod: '2026-12-15',
         indexable: true,

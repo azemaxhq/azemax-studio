@@ -22,7 +22,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 1. **Fork** the repository
 2. **Clone** your fork: `git clone https://github.com/your-username/azemax-studio.git`
-3. **Install dependencies**: `npm install`
+3. **Install dependencies**: `npm ci`
 4. **Configure environment**: `cp .env.example .env` and add required values
 5. **Start dev**: `npm run dev`
 6. **Run tests**: `npm test` (must pass before submitting)
@@ -276,7 +276,7 @@ Changes to these areas require explicit security review:
 
 Major architectural decisions are recorded in:
 
-- [AZEMUX_ARCHITECTURE_AUDIT.md](AZEMUX_ARCHITECTURE_AUDIT.md) — comprehensive audit with prioritized improvements
+- [Developer documentation](docs/DOCUMENTATION.md) — architecture and source entry points
 - [SECURITY_AUDIT_REPORT.md](SECURITY_AUDIT_REPORT.md) — authentication security audit
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — high-level architecture (if exists)
 

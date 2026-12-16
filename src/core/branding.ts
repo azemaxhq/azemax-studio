@@ -6,9 +6,9 @@
  * ahead of the HTML head.
  */
 export const BRAND = {
-  name: 'Azemax',
+  name: 'Azemax Studio',
   version: '1.0.0-beta',
-  tagline: 'Build beyond limits.',
+  tagline: 'AI-assisted coding in your browser.',
   logoSrc: '/img/azemax-mark-128.png',
   logoPublicPath: '/img/azemax-mark-128.png',
   website: 'https://studio.azemax.com',

@@ -643,7 +643,7 @@ export const MainLayout: React.FC = () => {
 
             {/* Activity Bar — neutral, quiet, optically centered */}
             <div data-testid="activity-bar" className={`shrink-0 flex flex-col items-center gap-1.5 py-2.5 w-[48px] border-r ${isDesktop ? 'z-20' : 'z-40'}`} style={{ background: 'var(--az-bg)', borderColor: 'var(--az-border)' }}>
-                <div className="h-10 w-full flex items-center justify-center shrink-0" title="Azemax">
+                <div className="h-10 w-full flex items-center justify-center shrink-0" title="Azemax Studio">
                     <AzemaxLogo size={20} />
                 </div>
                 <div className="w-6 h-px mb-0.5 shrink-0" style={{ background: 'var(--az-divider)' }} />

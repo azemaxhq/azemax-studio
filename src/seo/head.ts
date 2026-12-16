@@ -5,7 +5,7 @@
  * which mutates the same tags after client-side navigation.
  */
 
-import { SITE, SITE_THEMES, absoluteUrl, type PrivatePage, type PublicPage } from './site';
+import { NOT_FOUND_PAGE, SITE, SITE_THEMES, absoluteUrl, type PrivatePage, type PublicPage } from './site';
 import { buildStructuredData } from './structuredData';
 
 export const SEO_BLOCK_START = '<!-- azemax:seo:start -->';
@@ -126,9 +126,9 @@ export function renderPrivateHead(page: PrivatePage): string {
 
 export function renderNotFoundHead(): string {
     const tags = [
-        '<title>Page not found — Azemax</title>',
+        `<title>${escapeHtml(NOT_FOUND_PAGE.title)}</title>`,
         ...themeBlock('light'),
-        meta('description', 'The requested page could not be found on the Azemax website.'),
+        meta('description', NOT_FOUND_PAGE.description),
         meta('robots', 'noindex, nofollow, noarchive'),
     ];
     return `${SEO_BLOCK_START}\n  ${tags.join('\n  ')}\n  ${SEO_BLOCK_END}`;

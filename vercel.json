@@ -31,7 +31,17 @@
       "permanent": true
     },
     {
+      "source": "/img/tharunkumar-avatar-512.webp",
+      "destination": "https://www.azemax.com/img/tharunkumar-avatar-512.webp",
+      "permanent": true
+    },
+    {
       "source": "/img/tharunkumar-t-avatar-960.webp",
+      "destination": "https://www.azemax.com/img/tharunkumar-avatar-960.webp",
+      "permanent": true
+    },
+    {
+      "source": "/img/tharunkumar-avatar-960.webp",
       "destination": "https://www.azemax.com/img/tharunkumar-avatar-960.webp",
       "permanent": true
     },
@@ -41,7 +51,17 @@
       "permanent": true
     },
     {
+      "source": "/img/tharunkumar-coat-960.webp",
+      "destination": "https://www.azemax.com/img/tharunkumar-coat-960.webp",
+      "permanent": true
+    },
+    {
       "source": "/img/tharunkumar-t-og.jpg",
+      "destination": "https://www.azemax.com/img/tharunkumar-og.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/img/tharunkumar-og.jpg",
       "destination": "https://www.azemax.com/img/tharunkumar-og.jpg",
       "permanent": true
     },

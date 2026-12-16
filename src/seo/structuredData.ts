@@ -31,7 +31,7 @@ function websiteNode(): Record<string, unknown> {
             url: `${SITE.origin}/img/icon-512.png`,
             width: 512,
             height: 512,
-            caption: 'Azemax logo',
+            caption: 'Azemax Studio logo',
         },
     };
 }
@@ -50,7 +50,6 @@ function softwareNode(): Record<string, unknown> {
         '@type': 'SoftwareApplication',
         '@id': SOFTWARE_ID,
         name: SITE.name,
-        alternateName: ['Azemax AI Code Editor'],
         applicationCategory: 'DeveloperApplication',
         applicationSubCategory: 'AI code editor',
         operatingSystem: 'Web browser',

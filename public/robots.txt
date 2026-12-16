@@ -1,5 +1,5 @@
-# Azemax robots.txt
-# Public company and product pages are crawlable. The authenticated workspace,
+# Azemax Studio robots.txt
+# Public Studio pages are crawlable. The authenticated workspace,
 # auth surfaces, and API are excluded from crawling; authentication remains the
 # actual access control for private data.
 

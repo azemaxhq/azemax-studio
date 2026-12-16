@@ -30,16 +30,9 @@ Performs static analysis on code to provide quality metrics.
 
 ---
 
-## 3. Code Execution Service (`codeExecutionService.ts`)
-Executes user code securely using the [Piston API](https://github.com/engineer-man/piston).
+## 3. Hosted code execution
 
-### Key Features
-- **Multi-language Support**: Maps file extensions to Piston-supported runtimes (JS, TS, Python, etc.).
-- **Sandboxed Execution**: Code runs in a remote containerized environment.
-
-### Key Functions
-- `executeCode(code, language, stdin)`: Sends code to Piston and returns stdout/stderr.
-- `getRuntimes()`: Fetches available languages from the API.
+The editor sends supported active files to Studio’s execution API. The hosted API runs them in the Wandbox sandbox through `server/services/execution/wandboxExecutor.cjs`. Results include output, errors, and exit status. See the [Studio execution guide](https://studio.azemax.com/docs#execution) for languages and limits.
 
 ---
 

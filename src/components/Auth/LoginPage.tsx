@@ -180,7 +180,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectUrl = 
 
                 <AuthFooterRow>
                     <p className="text-center">
-                        New to Azemax?{' '}
+                        New to Azemax Studio?{' '}
                         <AuthLinkButton
                             onClick={() => { clearError(); onNavigate('/signup'); }}
                             className="text-[12px]"

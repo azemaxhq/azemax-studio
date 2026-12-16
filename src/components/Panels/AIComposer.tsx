@@ -38,7 +38,7 @@ const SLASH_COMMANDS = [
 ];
 
 const MODE_CONFIG: Record<ComposerMode, { label: string; short: string; desc: string; icon: React.ReactNode; placeholder: string }> = {
-    Agent: { label: 'Agent', short: 'Agent', desc: 'Can read & edit files', icon: <Zap size={12} />, placeholder: 'Ask Azemax…' },
+    Agent: { label: 'Agent', short: 'Agent', desc: 'Can read & edit files', icon: <Zap size={12} />, placeholder: 'Ask Azemax Studio…' },
     Ask: { label: 'Ask', short: 'Ask', desc: 'Answers only, no edits', icon: <MessageCircle size={12} />, placeholder: 'Ask about your code…' },
     Edit: { label: 'Edit', short: 'Edit', desc: 'Fast inline edits', icon: <Code2 size={12} />, placeholder: 'Describe edit to make…' },
 };

@@ -1,8 +1,8 @@
 {
   "id": "/",
   "name": "Azemax Studio",
-  "short_name": "Azemax",
-  "description": "A browser-based AI code editor with an agentic assistant, sandboxed code execution, and bring-your-own-key model configuration.",
+  "short_name": "Azemax Studio",
+  "description": "Edit project files in your browser, ask AI about your code, and run supported files in Azemax Studio’s public beta.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

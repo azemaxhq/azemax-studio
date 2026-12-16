@@ -315,7 +315,7 @@ export function mapFirebaseError(err: unknown): string {
         case 'auth/account-exists-with-different-credential':
             return 'An account already exists with this email using a different sign-in method. Sign in using the original method.';
         case 'auth/credential-already-in-use':
-            return 'This Google account is already linked to another Azemax account.';
+            return 'This Google account is already linked to another Azemax Studio account.';
         case 'auth/unauthorized-continue-uri':
             return 'This domain is not authorized for sign-in emails. Add it to Firebase Authentication → Settings → Authorized domains.';
         case 'auth/network-request-failed':

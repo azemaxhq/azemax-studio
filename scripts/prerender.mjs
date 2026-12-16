@@ -25,7 +25,7 @@ import { LegalPage } from '../src/components/Legal/LegalPage';
 import {
   PRIVATE_PAGES,
   PUBLIC_PAGE_LIST,
-  SITE,
+  absoluteUrl,
   sitemapPages,
 } from '../src/seo/site';
 import {
@@ -114,7 +114,7 @@ function sitemapXml() {
   const urls = sitemapPages()
     .map(
       (page) =>
-        `  <url>\n    <loc>${page.path === '/' ? SITE.url : `${SITE.origin}${page.path}`}</loc>\n    <lastmod>${page.lastmod}</lastmod>\n  </url>`,
+        `  <url>\n    <loc>${absoluteUrl(page.path)}</loc>\n    <lastmod>${page.lastmod}</lastmod>\n  </url>`,
     )
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

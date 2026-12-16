@@ -652,7 +652,7 @@ async function streamPlainReply(
 ): Promise<string> {
     const { streamChat } = await import('./AIClient');
     const messages: ChatMessage[] = [
-        { role: 'system', content: 'You are a warm, concise coding assistant inside the Azemax IDE. Reply in 1-2 friendly sentences. Do not mention files, tools, or internal process unless the user asked.' },
+        { role: 'system', content: 'You are a warm, concise coding assistant inside the Azemax Studio IDE. Reply in 1-2 friendly sentences. Do not mention files, tools, or internal process unless the user asked.' },
         ...(req.history ?? []).slice(-4),
         { role: 'user', content: `${workspaceContextBlock}\n\nUser said: "${req.userMessage}"` },
     ];
