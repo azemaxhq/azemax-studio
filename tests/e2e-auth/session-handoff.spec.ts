@@ -1,13 +1,17 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+
+const initialToken = randomUUID();
+const refreshedToken = randomUUID();
 
 const firebaseFixture = `
     let listener;
     let currentUser = null;
-    let token = 'mock-google-token';
+    let token = ${JSON.stringify(initialToken)};
     const googleUser = {
         uid: 'mock-google-user',
         async getIdToken(forceRefresh) {
-            if (forceRefresh) token = 'mock-refreshed-token';
+            if (forceRefresh) token = ${JSON.stringify(refreshedToken)};
             return token;
         },
     };
@@ -61,12 +65,12 @@ for (const url of ['/app', '/login?redirect=%2Fapp%2Freview']) {
         await expect(recovery).toBeVisible();
         await expect(page.getByRole('alert')).toContainText('Authentication provider is not configured on the server');
         await expect(page.getByTestId('editor-root')).toHaveCount(0);
-        expect(syncedTokens).toEqual(['mock-google-token']);
+        expect(syncedTokens).toEqual([initialToken]);
 
         await page.getByRole('button', { name: 'Retry connection' }).click();
         await expect(page).toHaveURL(url === '/app' ? /\/app$/ : /\/app\/review$/);
         await expect(recovery).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0);
-        expect(syncedTokens).toEqual(['mock-google-token', 'mock-refreshed-token']);
+        expect(syncedTokens).toEqual([initialToken, refreshedToken]);
     });
 }
