@@ -31,6 +31,18 @@
   --az-grid-glint: color-mix(in srgb, var(--az-grid-blue) 19%, transparent);
   --az-grid-strength: 1;
 }
+.az-home-hero .az-blueprint[data-tone="hero"] {
+  --az-grid-focus: 50% 73%;
+  --az-grid-line: color-mix(in srgb, var(--az-grid-blue) 38%, transparent);
+  --az-grid-field: 73% 65% at 50% 51%;
+  --az-grid-glow: color-mix(in srgb, var(--az-grid-blue) 21%, transparent);
+  --az-grid-glint: color-mix(in srgb, var(--az-grid-blue) 13%, transparent);
+}
+.az-home-hero .az-blueprint-grid {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--az-grid-blue) 62%, transparent));
+  mask-image: linear-gradient(to bottom,
+    transparent, #0007 14%, #000c 29%, #000 52% 71%, #0007 88%, transparent);
+}
 .az-blueprint[data-tone="static"] {
   --az-grid-strength: .33;
 }
@@ -65,11 +77,31 @@
     --az-grid-field: 71% 58% at 50% 51%;
   }
 }
+@media (max-width: 600px) {
+  .az-home-hero .az-blueprint[data-tone="hero"] { --az-grid-focus: 50% 71%; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .az-blueprint[data-blueprint-motion] .az-blueprint-light {
     animation: az-blueprint-drift 22s ease-in-out infinite paused;
   }
   .az-blueprint[data-blueprint-visible] .az-blueprint-light { animation-play-state: running; }
+}
+/* One entrance sweep, with the stationary grid visible underneath. */
+@media (prefers-reduced-motion: no-preference) {
+  .az-home-hero .az-blueprint[data-blueprint-motion]::after {
+    content: '';
+    position: absolute;
+    inset: 42% 17% 12%;
+    background: radial-gradient(ellipse at center,
+      color-mix(in srgb, var(--az-grid-blue) 25%, transparent), transparent 68%);
+    animation: az-blueprint-sweep 2.8s ease-out both paused;
+  }
+  .az-home-hero .az-blueprint[data-blueprint-visible]::after { animation-play-state: running; }
+}
+@keyframes az-blueprint-sweep {
+  0% { transform: translateX(-23%); opacity: 0; }
+  36% { opacity: .75; }
+  100% { transform: translateX(23%); opacity: 0; }
 }
 @keyframes az-blueprint-drift {
   0%, 100% { transform: translate3d(-3%, 1%, 0); opacity: .68; }

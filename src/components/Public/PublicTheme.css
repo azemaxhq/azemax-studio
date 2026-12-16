@@ -259,7 +259,7 @@
   line-height: .91;
   text-wrap: balance;
 }
-.az-home-title span { display: block; font-family: var(--studio-display); color: #dce9ff; }
+.az-home-title span { display: block; font-family: var(--studio-display); color: var(--studio-ink); }
 .az-home-lead {
   color: var(--studio-body);
   font-size: clamp(1rem, 1.45vw, 1.2rem);
@@ -267,9 +267,9 @@
   max-width: 48ch;
   margin-top: 1.25rem;
 }
-.az-home-lead > p { text-wrap: pretty; }
+.az-home-lead > p { text-wrap: pretty; color: color-mix(in srgb, var(--studio-body) 82%, var(--studio-ink)); }
 .az-home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-block: 1.45rem .8rem; }
-.az-home-note { font-size: .8125rem; color: var(--studio-muted); }
+.az-home-lead > .az-home-note { font-size: .8125rem; color: color-mix(in srgb, var(--studio-muted) 72%, var(--studio-body)); }
 .az-workspace-preview { min-width: 0; }
 .az-workspace-frame {
   display: block;
